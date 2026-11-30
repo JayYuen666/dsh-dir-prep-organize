@@ -45,9 +45,9 @@
 // 所以「哪些项出现在设置卡上」由 schema 自己决定（test/host.test.ts 用宿主同一判据回看）。
 // 旧 register 的 `base` 底座也随之取消，逐字段落到 `.default(...)`（见 configSchema 上方注释）：
 // importAllowRoots 落 `.default([])`，而 templates **不给默认**——src/default-templates.generated.ts
-// 那份精选集（scripts/gen-defaults.mjs 从 agents/ 角色库生成）由 **client 半**持有并作回落，
-// host 半不再读它，也没有把整份精选集当底座交进 settings 的那一步。
-// client（设置卡/下拉）直读本条目的配置表单 `ctx.configForms.get(entryId)`（宿主已移除
+// 那份精选集（scripts/gen-defaults.mjs 从 agents/ 角色库生成）由 **client 半**持有并作回落；
+// host 半只在 `defaults()` 里按需 `import` `templates.data.mjs` 交出同一份表，不把它当 settings
+// 的底座交进注册。client（设置卡/下拉）直读本条目的配置表单 `ctx.configForms.get(entryId)`（宿主已移除
 // settingsScope 这一层），不经 HTTP、零 LLM。数组 set 语义
 // 已按 dsh-settings 源码取证：applyPathOp 字段级整体替换 + cloneJsonShaped
 // JSON 白名单收普通对象数组（session-rescue providerExcludes:string[] 先例）。
@@ -87,13 +87,20 @@ import {
   LOCALE_SETTINGS_NAMESPACE,
   messagesFor,
   resolveLocalePreference,
-} from "@jayyuen66/dsh-plugin-shared/lib/locale";
+  clampInt,
+  hasMethods,
+  isRecord,
+  isWorkingDirectoryService,
+  type WorkingDirectoryFace,
+  type WorkingDirectoryService,
+  errorText,
+  claimInstance,
+  markRemote,
+} from "@jayyuen66/dsh-plugin-shared/tool";
 import { HOST_MESSAGES } from "./src/host-messages.ts";
 import type { HostMessages } from "./src/host-messages.ts";
 import { groupLabelOf, parseAgentFrontmatter, tryCondenseRoleBody } from "./src/templates.ts";
 import type { AgentFileInfo, TemplateEntry } from "./src/templates.ts";
-import { isRecord } from "@jayyuen66/dsh-plugin-shared/lib/record";
-import { errorText } from "@jayyuen66/dsh-plugin-shared/lib/errors";
 // 双路径装载的自保：dshmarket 运行期热装时会在 `<profile>/.dsh-market/` 下造一棵它自己的
 // Include 子树（条目 id 形如 `mkt-<包>`），把同一份 host.js 再挂一次；而 profile 的
 // `dsh.profile.bundles` 那条 bundle 行仍会被宿主按 patch 重新组装。于是同一个进程里
@@ -101,8 +108,6 @@ import { errorText } from "@jayyuen66/dsh-plugin-shared/lib/errors";
 // 而抛，那条 fiber 落 failed —— 用户在插件页看到「启动失败」。抢这把锁把第二遍挡在
 // 注册面之外；锁随在册那一份的 fiber 卸载自动释放，所以后续装配仍能抢到。
 // 本模块已收进 shared，各插件仓不再各留一份副本；判据与取舍见它的头注释。
-import { claimInstance } from "@jayyuen66/dsh-plugin-shared/lib/instance-lock";
-import { markRemote } from "@jayyuen66/dsh-plugin-shared/lib/remote-marker";
 
 /** 本包送进 `llm.stream({ messages })` 的润色请求帧是 **request-only 输入**：它从不落
  *  任何持久消息位（`runOrganize` 只回 `{ content }`，读取方法也不把帧身份回传给卡片），所以
@@ -267,25 +272,6 @@ const MAX_READ_CONCURRENCY = 64;
  *  被反转成「立刻失败」，且只在 stderr 留一行警告。`Schema.natural()` 不挡这个值。 */
 const MAX_TIMER_MS = 2_147_483_647;
 
-/**
- * 把一个部署来的数夹进 `[min, max]`，非有限值回落到 `fallback`。
- *
- * 为什么单独要一个函数：`Math.min(Math.max(NaN, 1), MAX)` 的结果是 `NaN`——两个 clamp
- * 都会把 NaN 原样放过去，于是「看起来夹过了」的代码对最危险的那个输入恰好无效。
- *
- * @param value - 待夹的数（可能非有限）
- * @param min - 下界（含）
- * @param max - 上界（含）
- * @param fallback - `value` 非有限时用的默认值
- * @returns `[min, max]` 区间内的整数
- */
-export function clampInt(value: number, min: number, max: number, fallback: number): number {
-  if (!Number.isFinite(value)) {
-    return fallback;
-  }
-  return Math.min(Math.max(Math.trunc(value), min), max);
-}
-
 // ── host 用到的宿主服务（全部绑官方声明，不再本地镜像）────────────────────────────
 // 这一族此前是「按源码逐字段核对的最小 interface」——本包当时不声明 @deepseek-ai/dsh-fs /
 // dsh-llm / dsh-session 依赖，只能照抄。照抄的代价在这批里最重的一处是 `FsTarget.targetKey`：
@@ -403,7 +389,7 @@ export type { ReasoningEffortId } from "@deepseek-ai/dsh-llm";
  *  model-selection.d.ts）同形。`reasoningEffort` 用官方真 `brand` 类型 `ReasoningEffortId`（上面已按
  *  dsh-llm 的 peer 声明里的 re-export），`brand` 值塞不进 stream 入参时静默丢字段的风险仍留在类型上。
  *
- *  为什么不直接 import/re-export 官方类型：那会在 `types/host.d.ts` 里留下裸说明符
+ *  为什么不直接 import/re-export 官方类型：那会在消费方的类型面留下裸说明符
  *  `@deepseek-ai/dsh-agent`，按本仓门禁它只能落进 peer 表，而本包运行期并不 import 它——
  *  为此扩一条 peer 是发布契约变更，归用户裁决；在此之前用结构等价类型。 */
 export interface ModelSelection {
@@ -446,13 +432,9 @@ export type LlmStreamOptions = Pick<
 export type LlmService = Pick<LlmRuntime, "stream">;
 // ── 守卫（session-rescue 同款防御：typeof 收窄为 Record / 具名方法，不经 as 断言）────
 
-/** 服务形状守卫：value 是对象且具名成员是函数（绕开 `as Service` 断言）。 */
+/** 服务形状守卫：实现已收进 shared 的 `hasMethods`（含原型成员与 Object.prototype 冒充的排除）。 */
 function hasFnMember(value: unknown, member: string): boolean {
-  if (!isRecord(value)) {
-    return false;
-  }
-  // 动态键读：dot-notation 禁字面量索引、tsc 禁索引签名点访问（互斥）。
-  return typeof value[member] === "function";
+  return hasMethods(value, [member]);
 }
 
 // 各服务的最小形状守卫（apply 里从 ctx 取出后投影，替代 `svc.get(name) as X`）。
@@ -625,21 +607,9 @@ function classifyRead(
   return { snippet: read.snippet, keptBytes: bytes, countTooLarge: false };
 }
 
-/** 官方工作目录服务的最小读取形状（`WorkingDirectoryService.get(session)` 同步、无 fs I/O）。 */
-interface WorkingDirectoryFace {
-  get?: (session: unknown) => unknown;
-}
-
-export function isWorkingDirectory(value: unknown): value is WorkingDirectoryFace {
-  if (!isRecord(value)) {
-    return false;
-  }
-  return typeof value["get"] === "function";
-}
-
 /** 服务表里的 `workingDirectory` 只按形状收：缺席或形状不符都交回 undefined，由 header.cwd 回落。 */
-export function workingDirectoryOf(service: unknown): WorkingDirectoryFace | undefined {
-  return isWorkingDirectory(service) ? service : undefined;
+export function workingDirectoryOf(service: unknown): WorkingDirectoryService | undefined {
+  return isWorkingDirectoryService(service) ? service : undefined;
 }
 
 /** cwd 提取：优先活目录 `workingDirectory.get(session)`，服务缺席或给不出非空串时回落
@@ -1820,9 +1790,9 @@ const configShape = {
 };
 
 // 注解写 `ReturnType<typeof Schema.object<typeof configShape>>` 而不是让它推断：schemastery 的
-// `object` 返回类型是 `ObjectS<X> & Dict`，那个 `Dict` 来自 @deepseek-ai/cosmokit——cosmokit 不是
-// 本包的依赖，声明文件一旦点名它，pnpm 严格布局下消费方根本解析不到（TS2883 会直接拒绝产出
-// host.d.ts，表现为整个入口的声明文件缺失）。dict 单独起常量，是为了让 `typeof configShape`
+// `object` 返回类型是 `ObjectS<X> & Dict`，那个 `Dict` 来自 @deepseek-ai/cosmokit——本包不按值
+// 导入它，但 `configSchema` 注解成该返回类型时 tsc 要解析这枚类型，所以它留在 peer/dev 的
+// 类型供应里。dict 单独起常量，是为了让 `typeof configShape`
 // 有名字可引——内联对象字面量没有。
 const configSchema: ReturnType<typeof Schema.object<typeof configShape>> =
   Schema.object(configShape);
@@ -1886,7 +1856,7 @@ export const inject = ["settings"];
 export interface RouteDeps {
   sessions?: () => SessionsService | undefined;
   /** 会话活目录服务（宿主 `ctx.workingDirectory`）；缺席时 cwd 回落 `header.cwd`。 */
-  workingDirectory?: () => WorkingDirectoryFace | undefined;
+  workingDirectory?: () => WorkingDirectoryService | undefined;
   fs?: () => FsService | undefined;
   llm?: () => LlmService | undefined;
   agentDefaultModel?: () => AgentDefaultModel | undefined;
@@ -2064,8 +2034,8 @@ async function contextPayload(
   }
 }
 
-/** 当前默认模型（provider/model/effort）。 */
-function modelPayload(scope: RemoteScope): Record<string, unknown> {
+/** 当前默认模型（provider/model/effort）；第二形参只承接 Typert 的线上 request，模型选择不依赖会话。 */
+function modelPayload(scope: RemoteScope, _request?: ContextRequest): Record<string, unknown> {
   const messages = scope.messagesOf();
   const agentDefaultModel = scope.deps.agentDefaultModel?.();
   if (agentDefaultModel === undefined) {
@@ -2290,8 +2260,7 @@ export class DirPrepRemoteService extends TypertRemoteService {
   }
 
   public model(request: ContextRequest): Record<string, unknown> {
-    void request;
-    return modelPayload(this.scope);
+    return modelPayload(this.scope, request);
   }
 
   public async organize(request: OrganizeRequest): Promise<Record<string, unknown>> {
@@ -2371,7 +2340,7 @@ export function apply(ctx: Context, config: Config): void {
   // resolveLocalePreference 落中文默认，不抛。
   // describe() 也是迁移后**唯一还会抛**的宿主调用点（旧的 settings.register 已消失），
   // 而它落在每个请求的取表路径上：不兜住就是把一句没来由的 500 甩回界面，与文件头
-  // "插件不炸"的承诺相反 → 大声 error 后回落中文默认（ctx-observe 对同一个调用用同一种做法）。
+  // "插件不炸"的承诺相反 → 大声 error 后回落中文默认（同类插件对同一个调用用同一种做法）。
   const localeMessages = (): HostMessages => {
     const rawSettings = getService("settings");
     // 单 return 满足 consistent-return；describe 抛错/缺服务时 described 保持 undefined。

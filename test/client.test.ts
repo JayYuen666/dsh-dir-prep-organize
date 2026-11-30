@@ -134,7 +134,7 @@ async function profileBundleName(): Promise<string> {
   return pkgName;
 }
 
-/** shared 供应行的固定 id：与八仓 cordis.patch.yml 的 `- id: dsh-plugin-shared` 同一位。 */
+/** shared 供应行的固定 id：与九仓 cordis.patch.yml 的 `- id: dsh-plugin-shared` 同一位。 */
 const SHARED_SUPPLIER_ID = "dsh-plugin-shared";
 
 /** 本包 cordis.patch.yml 声明的裸条目 id（0.1.7 的 settings 命名空间）。 */
@@ -148,7 +148,7 @@ async function patchEntryIds(): Promise<string[]> {
   return ids.filter((id) => id !== SHARED_SUPPLIER_ID);
 }
 
-// ── 卡片双语测试助手（样板包 ctx-observe/test/client-card.test.ts 同款）──────
+// ── 卡片双语测试助手（同类插件的 client-card 测试同款）──────
 
 /** 官方 locale 的 `{name}` 插值（宿主同语义）：测试里自己实现，不引宿主内部实现。
  *  形参名用 template 而非 text：本文件已有取 DOM 文本的 text() 助手，避免 no-shadow。 */
@@ -557,13 +557,7 @@ type ApplyCtx = Parameters<typeof clientApply>[0];
 type LocaleDictArg = Parameters<ApplyCtx["locale"]["register"]>[1];
 type LocaleSeat = ApplyCtx["locale"];
 
-/** 本轮尚未清理的 ctx。
- *  每个用例都会 clientApply() 一次，而 client 的样式标签只在 effect disposer 里移除：
- *  用例不主动 drain 时，document.head 会随用例数堆出几十个同 id 的
- *  #dir-prep-organize-css，卸载用例的 querySelector 因此读到"上一个用例的标签"，
- *  断言失败 → node:assert 对 happy-dom 元素做深比较 diff（实测 createErrDiff
- *  指数级展开到 ~6GB，worker 被 SIGKILL，整个文件后半的用例全丢）。
- *  故 afterEach 统一 drain：用例开始时 document 干净，卸载断言才只看得见自己的标签。 */
+/** 尚未清理的 ctx；afterEach 统一跑掉 effect disposer，避免跨用例残留宿主注册。 */
 const liveCtxs: MockCtx[] = [];
 
 /** 跑掉并摘除该 ctx 已登记的 effect 清理（跑过的不会重复跑）。 */
@@ -3023,6 +3017,22 @@ describe("内置表按需下发", () => {
     assert.equal(blankReason.error, BAD_PAYLOAD_ERROR, "空白原文等于没有原文");
   });
 
+  it("坏载荷兜底跟随显式传入的语言，而不是写死中文", async () => {
+    stubFetch((url) =>
+      url.startsWith(DEFAULTS_URL) ? { body: "<!doctype html>" } : { body: { ok: true } },
+    );
+    resetBuiltinTemplates();
+    const state = await loadBuiltinTemplates(
+      () => "The built-in template response is not a valid payload",
+    );
+    assert.equal(
+      state.error,
+      "The built-in template response is not a valid payload",
+      "英文界面走英文兜底",
+    );
+    resetBuiltinTemplates();
+  });
+
   it("store 面：idle→loading→ready，ready 后复用同一引用并通知订阅者", async () => {
     stubBuiltinTemplates();
     let notified = 0;
@@ -3057,7 +3067,7 @@ describe("ImportPanel 角色导入", () => {
 
   afterEach(domFixtureTeardown);
 
-  it("留空导入内置全部：回执带省略计数 → 句子如实显示", async () => {
+  it("留空导入内置库（顶层+一层子目录）：回执带省略计数 → 句子如实显示", async () => {
     stubFetch((url) => {
       if (url !== IMPORT_URL) {
         return { body: { ok: true } };
@@ -3075,7 +3085,10 @@ describe("ImportPanel 角色导入", () => {
     });
     const { ctx } = await openCard();
     await press(buttonWithText("导入角色"));
-    assert.match(text(), /已从内置角色库导入全部 2 条/u);
+    assert.ok(
+      text().includes("已从内置角色库（顶层 + 一层子目录）导入 2 条"),
+      "回执句子必须写明内置库的实际扫描范围",
+    );
     assert.match(text(), /40 个更深层/u, "省略计数必须显示");
     assert.equal(rowValue(CLS_IMPORT_PATH, 0), "", "导入后清空路径");
     assert.equal(ctx.scope.writes.length, 0, "导入只并入草稿，不直接写宿主");
@@ -3167,13 +3180,21 @@ describe("ImportPanel 角色导入", () => {
     await clickViaProps(buttonWithText("导入角色"));
     const busyButton = buttonWithText("导入中…");
     assert.ok(busyButton, "导入中态可见");
+    const progress = container.querySelector("progress");
+    assert.ok(progress, "导入在途显示不确定进度");
+    assert.equal(progress.getAttribute("role"), "progressbar");
+    assert.equal(progress.hasAttribute("value"), false);
     await clickViaProps(busyButton);
     await act(async () => {
       gate.resolve(undefined);
     });
     await flush();
     assert.equal(calls, 1, "importBusy 期间的第二次点击被忽略");
-    assert.match(text(), /已从内置角色库导入全部 1 条/u, "首个导入结果正常落地");
+    assert.equal(container.querySelector("progress"), null, "导入结束后撤掉进度条");
+    assert.ok(
+      text().includes("已从内置角色库（顶层 + 一层子目录）导入 1 条"),
+      "首个导入结果正常落地",
+    );
   });
 
   it("导入在途期间的编辑不得被回填覆盖（草稿按最新值合并，而不是按点击那一刻的旧值）", async () => {
@@ -3461,21 +3482,30 @@ describe("客户端 fetch 超时与卸载清理", () => {
     vi.useRealTimers();
   });
 
-  it("插件卸载：样式标签随 effect 清理移除；清理绝不 dispose provider 持有的表单", async () => {
-    const ctx = makeCtx();
-    clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
-    assert.ok(document.querySelector("#dir-prep-organize-css"), "样式已注入");
-    // 绊线在位（测试替身的 dispose 一被调用就抛）→ 下面那句"清理不 dispose 表单"是实测而非声称：
-    // 0.1.7 的 `ConfigForm` 面里没有 dispose（installed config-form-types.d.ts 的 ConfigForm），
-    // 把 scope.dispose() 写回 disposer 会当场炸在这里。
-    assert.throws(() => {
-      ctx.scope.dispose();
-    }, /不得 dispose/u);
-    assert.doesNotThrow(() => {
-      drainDisposers(ctx);
-    });
-    await flush();
-    assert.equal(document.querySelector("#dir-prep-organize-css"), null, "样式随 effect 清理移除");
+  it("插件卸载：不写 document.head；清理绝不 dispose provider 持有的表单", async () => {
+    const append = vi.spyOn(document.head, "append");
+    try {
+      const ctx = makeCtx();
+      clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
+      assert.equal(
+        append.mock.calls.length,
+        0,
+        "样式由宿主 renderer 管理，客户端不得写 document.head",
+      );
+      // 绊线在位（测试替身的 dispose 一被调用就抛）→ 下面那句"清理不 dispose 表单"是实测而非声称：
+      // 0.1.7 的 `ConfigForm` 面里没有 dispose（installed config-form-types.d.ts 的 ConfigForm），
+      // 把 scope.dispose() 写回 disposer 会当场炸在这里。
+      assert.throws(() => {
+        ctx.scope.dispose();
+      }, /不得 dispose/u);
+      assert.doesNotThrow(() => {
+        drainDisposers(ctx);
+      });
+      await flush();
+      assert.equal(append.mock.calls.length, 0, "卸载路径也不得写 document.head");
+    } finally {
+      append.mockRestore();
+    }
   });
 
   it("slot collapse 后重跑工厂：写入仍落到同一张共享表单（表单跨清理长活）", async () => {

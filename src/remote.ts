@@ -7,9 +7,8 @@ import type {
   RemoteResult,
   TypertCodec,
 } from "@deepseek-ai/dsh-typert-protocol";
-import { isRecord } from "@jayyuen66/dsh-plugin-shared/client";
-import { isRemoteMounter } from "@jayyuen66/dsh-plugin-shared/lib/typert-client";
-import type { RemoteHost, RemoteMounter } from "@jayyuen66/dsh-plugin-shared/lib/typert-client";
+import { isRecord, parseOrThrow, remoteMounterOf } from "@jayyuen66/dsh-plugin-shared/client";
+import type { RemoteHost, RemoteMounter } from "@jayyuen66/dsh-plugin-shared/client";
 import { z } from "zod";
 
 /** Typert Remote 命名空间（client 半只用这一枚）。
@@ -22,14 +21,6 @@ const DIR_PREP_SERVICE_KEY = `remote.${DIR_PREP_NAMESPACE}`;
 const PACKAGE_NAME = "@jayyuen66/dsh-dir-prep-organize";
 
 /** strict codec 的统一出口：失败交给 zod 的 `prettifyError`，读到的是一份带字段路径的说明。 */
-function parseOrThrow<Result>(schema: z.ZodType<Result>, value: unknown): Result {
-  const parsed = schema.safeParse(value);
-  if (!parsed.success) {
-    throw new TypeError(z.prettifyError(parsed.error));
-  }
-  return parsed.data;
-}
-
 const SESSION_MESSAGE = "session request requires a string sessionId";
 const SESSION_SCHEMA = z.object(
   { sessionId: z.string({ error: SESSION_MESSAGE }) },
@@ -62,7 +53,7 @@ const SESSION_CODEC: TypertCodec<{ sessionId: string }> = {
   typeSymbol: `${PACKAGE_NAME}#session-request`,
   create: () => ({
     parse(value: unknown): { sessionId: string } {
-      return parseOrThrow(SESSION_SCHEMA, value);
+      return parseOrThrow(SESSION_SCHEMA, value, z.prettifyError);
     },
   }),
 };
@@ -82,7 +73,7 @@ const ORGANIZE_CODEC: TypertCodec<{
       entriesSummary: string;
       roleText?: string;
     } {
-      const request = parseOrThrow(ORGANIZE_SCHEMA, value);
+      const request = parseOrThrow(ORGANIZE_SCHEMA, value, z.prettifyError);
       // zod 的 optional 输出带 `undefined` 这一分支，而请求类型在 exactOptionalPropertyTypes
       // 下只能“缺席”或“有值”；这里显式收成原 parser 的形状。
       return request.roleText === undefined
@@ -101,7 +92,7 @@ const IMPORT_CODEC: TypertCodec<{ path: string; sessionId: string }> = {
   typeSymbol: `${PACKAGE_NAME}#import-request`,
   create: () => ({
     parse(value: unknown): { path: string; sessionId: string } {
-      return parseOrThrow(IMPORT_SCHEMA, value);
+      return parseOrThrow(IMPORT_SCHEMA, value, z.prettifyError);
     },
   }),
 };
@@ -170,7 +161,7 @@ export interface DirPrepReader {
 }
 
 // RemoteHost / isMounter（shared 的 isRemoteMounter，此前本仓改名自抄）由 shared
-// `./lib/typert-client` 收编——七份逐字副本的正主（导入见文件头）。
+// `./client` 收编——七份逐字副本的正主（导入见文件头）。
 
 interface DirPrepNamespace {
   defaults: () => Promise<RemoteResult<unknown>>;
@@ -265,11 +256,6 @@ function buildReader(ctx: RemoteHost, remote: RemoteMounter): DirPrepReader {
  *  一栏降级成「读不到」，不让整张卡片跟着炸。 */
 export function createDirPrepReader(ctx: RemoteHost): DirPrepReader | undefined {
   // 单出口满足 consistent-return：任一分支取不到可挂载的 remote 面都保持 undefined。
-  let remote: unknown;
-  try {
-    remote = ctx.get?.("remote", false);
-  } catch {
-    remote = undefined;
-  }
-  return isRemoteMounter(remote) ? buildReader(ctx, remote) : undefined;
+  const remote = remoteMounterOf(ctx, false);
+  return remote === undefined ? undefined : buildReader(ctx, remote);
 }

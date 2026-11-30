@@ -25,7 +25,7 @@ import { describe, it } from "vitest";
 const pkgDir = path.join(import.meta.dirname, "..", "..");
 const SHARED_CLIENT = "@jayyuen66/dsh-plugin-shared/client";
 // 宿主确认弹窗原子（平台模块）；react-dom 两位在桩里只需要存在性。
-const HOST_PRIMITIVES = "@deepseek-ai/dsh-client-ui-primitives";
+const HOST_PRIMITIVES = "@deepseek-ai/dsh-client-ui-primitives/client";
 const REACT_DOM = "react-dom";
 const REACT_DOM_CLIENT = "react-dom/client";
 const PKG_NAME = (

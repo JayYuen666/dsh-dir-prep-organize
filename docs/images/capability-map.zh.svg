@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="720" viewBox="0 0 1180 720" overflow="hidden" xml:lang="zh-CN" role="img" aria-labelledby="title desc" aria-describedby="desc" font-family="Inter, system-ui, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif">
+  <title id="title">DSH 插件 · 输入框组件 — 输入框旁的润色与模板</title>
+  <desc id="desc">一个拆分式润色按钮和一个模板下拉，就长在输入框旁边。</desc>
+  <style>
+    .dsh-heading { fill:#f2f5fb; font-weight:700 } .dsh-copy { fill:#d6deec; fill-opacity:.82 } .dsh-muted { fill:#94a0b6; fill-opacity:.9 }
+    .dsh-panel { fill:#fff; fill-opacity:.045; stroke:#fff; stroke-opacity:.10 } .dsh-soft { fill:#fff; fill-opacity:.03; stroke:#fff; stroke-opacity:.07 }
+    .dsh-focus { fill:#fff; fill-opacity:.03; stroke:#56c2f0; stroke-opacity:.45; stroke-width:1.1 } .dsh-tile { fill:url(#dsh-tile-ink); stroke:#56c2f0; stroke-opacity:.28 }
+    .dsh-icon { fill:none; stroke:#56c2f0; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round } .dsh-dot { fill:#56c2f0; fill-opacity:.8 }
+    .dsh-chip { fill:url(#dsh-chip-ink); stroke:#56c2f0; stroke-opacity:.35 } .dsh-chip-violet { stroke:#8a91ff }
+    .dsh-tag { fill:#56c2f0; font-size:12px; font-weight:600 } .dsh-tag-violet { fill:#8a91ff }
+  </style>
+  <defs>
+    <linearGradient id="dsh-bg" x2="100%" y2="100%"><stop stop-color="#0b1218"/><stop offset="100%" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-title-ink"><stop stop-color="#56c2f0"/><stop offset="100%" stop-color="#8a91ff"/></linearGradient>
+    <linearGradient id="dsh-top"><stop stop-color="#56c2f0" stop-opacity=".55"/><stop offset="50%" stop-color="#8a91ff" stop-opacity=".55"/><stop offset="100%" stop-color="#56c2f0" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="dsh-polish" x2="0%" y2="100%"><stop stop-color="#56c2f0"/><stop offset="100%" stop-color="#2a7fc0"/></linearGradient>
+    <linearGradient id="dsh-tile-ink" x2="100%" y2="100%"><stop stop-color="#56c2f0" stop-opacity=".20"/><stop offset="100%" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-chip-ink"><stop stop-color="#56c2f0" stop-opacity=".16"/><stop offset="100%" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <radialGradient id="dsh-glow-cyan"><stop stop-color="#56c2f0" stop-opacity=".22"/><stop offset="100%" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-glow-violet"><stop stop-color="#8a91ff" stop-opacity=".14"/><stop offset="100%" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <pattern id="dsh-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 .5H.5V34" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+    <symbol id="dsh-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L7 22l-5-5z M14 7l3 3 M9 2h2 M19 12h2 M2 9h2"/></symbol>
+    <symbol id="dsh-folder-tree" viewBox="0 0 24 24"><rect x="2" y="9" width="7" height="6" rx="1"/><rect x="15" y="3" width="7" height="6" rx="1"/><rect x="15" y="15" width="7" height="6" rx="1"/><path d="M9 12h3m3-6h-3v12h3"/></symbol>
+    <symbol id="dsh-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3"/></symbol>
+    <symbol id="dsh-crosshair" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4 M6 12H2 M12 6V2 M12 22v-4"/></symbol>
+    <symbol id="dsh-pen" viewBox="0 0 24 24"><path d="M4 16l-1 5 5-1L20 8a2.83 2.83 0 0 0-4-4Z M13.5 6.5l4 4"/></symbol>
+    <symbol id="dsh-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z M9 12l2 2 4-4"/></symbol>
+    <g id="dsh-card-base"><rect width="256" height="150" rx="18" class="dsh-panel"/><rect x="16" y="14" width="34" height="34" rx="10" class="dsh-tile"/><g class="dsh-dot"><circle cx="20" cy="63" r="2.2"/><circle cx="20" cy="83" r="2.2"/><circle cx="20" cy="103" r="2.2"/></g></g>
+  </defs>
+  <rect width="1180" height="720" fill="url(#dsh-bg)"/>
+  <circle cx="1014.8" cy="0" r="330" fill="url(#dsh-glow-cyan)"/><circle cx="0" cy="720" r="300" fill="url(#dsh-glow-violet)"/>
+  <rect width="1180" height="720" fill="url(#dsh-grid)"/><rect width="1180" height="3" fill="url(#dsh-top)" opacity=".9"/>
+  <text x="56" y="48" font-size="12.5" font-weight="700" fill="url(#dsh-title-ink)">DSH 插件 · 输入框组件</text>
+  <text x="56" y="86" font-size="31" class="dsh-heading">输入框旁的润色与模板</text><text x="56" y="120" font-size="15" class="dsh-muted">一个拆分式润色按钮和一个模板下拉，就长在输入框旁边。</text>
+  <rect x="944" y="45" width="112" height="30" rx="15" class="dsh-chip"/><circle cx="960" cy="60" r="3.5" fill="#56c2f0"/><text x="971" y="64.5" font-size="12.5" font-weight="600" fill="#56c2f0">6 个能力面</text>
+  <rect x="1072" y="34" width="52" height="52" rx="16" class="dsh-tile"/><use href="#dsh-folder-tree" xlink:href="#dsh-folder-tree" x="1086" y="48" width="24" height="24" class="dsh-icon"/>
+  <path d="M312 235H328V559H312 M312 397H328 M328 334H344 M868 235H852V559H868 M868 397H852 M852 334H836" fill="none" stroke="#94a0b6" stroke-opacity=".42" stroke-width="1.2"/>
+  <rect x="344" y="160" width="492" height="224" rx="16" class="dsh-focus"/><circle cx="344" cy="334" r="2.5" class="dsh-dot"/><circle cx="836" cy="334" r="2.5" class="dsh-dot"/>
+  <rect x="368" y="196" width="2" height="24" rx="1" fill="#56c2f0"/><text x="377" y="214" font-size="16" class="dsh-copy">帮我起草 auth 模块的重构计划…</text>
+  <text x="368" y="249" font-size="12.5" class="dsh-muted">光标在 | 处 —— 模板就插在这里，引用块与附件原样</text>
+  <path d="M368 286.5H812" stroke="#56c2f0" stroke-opacity=".18"/>
+  <rect x="520" y="312" width="158" height="44" rx="22" fill="url(#dsh-polish)" opacity=".9"/><path d="M634 320v28" stroke="#0a0f16" stroke-opacity=".42" stroke-linecap="round"/>
+  <text x="577" y="339" text-anchor="middle" fill="#0a0f16" font-size="14" font-weight="700">润色</text><path d="M651 332h10l-5 5z" fill="#0a0f16"/>
+  <rect x="690" y="312" width="122" height="44" rx="22" class="dsh-focus"/><text x="740" y="339" text-anchor="middle" fill="#56c2f0" font-size="14" font-weight="700">模板</text><path d="M766 332h10l-5 5z" fill="#56c2f0"/>
+  <g transform="translate(56 160)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-wand" xlink:href="#dsh-wand" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">拆分式润色按钮</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">主键直接润色，不带角色</tspan><tspan x="32" y="87">▾ 展开：按角色风格润色</tspan><tspan x="32" y="107">角色正文只进 &lt;data&gt; 围栏</tspan></text>
+    <rect x="18" y="117" width="168" height="23" rx="11.5" class="dsh-chip"/><text x="30" y="133" class="dsh-tag">失败闪错 4 秒 · 不碰草稿</text></g>
+  <g transform="translate(56 322)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-folder-tree" xlink:href="#dsh-folder-tree" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">允许目录</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">只收绝对目录；~ 丢弃</tspan><tspan x="32" y="87">会话 cwd · 内置库 · 登记根</tspan><tspan x="32" y="107">「.」「..」与隐藏段拒绝</tspan></text>
+    <rect x="18" y="117" width="154" height="23" rx="11.5" class="dsh-chip"/><text x="30" y="133" class="dsh-tag">越界 403 并点名允许区</text></g>
+  <g transform="translate(56 484)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-download" xlink:href="#dsh-download" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">导入</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">路径留空：内置 agents/ 两层</tspan><tspan x="32" y="87">显式路径先过允许根再读</tspan><tspan x="32" y="107">跳过计数如实回报</tspan></text>
+    <rect x="18" y="117" width="126" height="23" rx="11.5" class="dsh-chip"/><text x="30" y="133" class="dsh-tag">只读 · 零模型调用</text></g>
+  <g transform="translate(868 160)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-crosshair" xlink:href="#dsh-crosshair" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">光标安全插入</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">captureInsertion() 取光标</tspan><tspan x="32" y="87">insertText 校验捕获选区</tspan><tspan x="32" y="107">已变化或提交期 → 拒绝</tspan></text>
+    <rect x="18" y="117" width="112" height="23" rx="11.5" class="dsh-chip dsh-chip-violet"/><text x="30" y="133" class="dsh-tag dsh-tag-violet">不回落整稿替换</text></g>
+  <g transform="translate(868 322)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-pen" xlink:href="#dsh-pen" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">模板库管理</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">行级新增 / 编辑 / 删除</tspan><tspan x="32" y="87">分组字段；emoji ≤ 12 码点</tspan><tspan x="32" y="107">本地草稿，保存一次写入</tspan></text>
+    <rect x="18" y="117" width="198" height="23" rx="11.5" class="dsh-chip dsh-chip-violet"/><text x="30" y="133" class="dsh-tag dsh-tag-violet">恢复默认 = unset(templates)</text></g>
+  <g transform="translate(868 484)"><use href="#dsh-card-base" xlink:href="#dsh-card-base"/><use href="#dsh-shield-check" xlink:href="#dsh-shield-check" x="23.5" y="21.5" width="19" height="19" class="dsh-icon"/>
+    <text x="62" y="36" font-size="15" class="dsh-heading">模型与写回保护</text>
+    <text font-size="13" class="dsh-copy"><tspan x="32" y="67">会话活 Agent 模型优先</tspan><tspan x="32" y="87">只有 finish.kind === stop 算成功</tspan><tspan x="32" y="107">复核会话 · draftRev · phase</tspan></text>
+    <rect x="18" y="117" width="124" height="23" rx="11.5" class="dsh-chip dsh-chip-violet"/><text x="30" y="133" class="dsh-tag dsh-tag-violet">过期结果绝不写回</text></g>
+  <rect x="344" y="426" width="492" height="208" rx="18" class="dsh-soft"/><text x="368" y="462" font-size="13" font-weight="700" fill="#56c2f0">挂载位置</text>
+  <path d="M368 477.5H812 M368 523.5H812 M368 569.5H812" stroke="#fff" stroke-opacity=".08"/><g class="dsh-dot"><circle cx="370" cy="501" r="2.2"/><circle cx="370" cy="547" r="2.2"/><circle cx="370" cy="593" r="2.2"/></g>
+  <text font-size="13" class="dsh-copy"><tspan x="384" y="506">dock 槽位 conversation.input.right · order 99 / 100</tspan><tspan x="384" y="552">占位符链槽 conversation.input.placeholder</tspan><tspan x="384" y="598">卡片数据面：dirPrepOrganize remote，走宿主 /api 网关</tspan></text>
+  <rect x="56" y="648" width="1068" height="48" rx="14" class="dsh-soft"/><rect x="58" y="660" width="3" height="24" rx="1.5" fill="url(#dsh-title-ink)"/>
+  <text x="80" y="677" font-size="13.5" class="dsh-copy">不注册模型工具、无自有 HTTP 路由；角色库是上游 MIT 的 vendored 数据，不手改；内置精选模板由同一库经代码生成产出。</text>
+</svg>

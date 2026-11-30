@@ -1,5 +1,5 @@
-import { Menu, RiskConfirmation } from "@deepseek-ai/dsh-client-ui-primitives";
-import type { MenuEntry } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Menu, RiskConfirmation } from "@deepseek-ai/dsh-client-ui-primitives/client";
+import type { MenuEntry } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import {
   BUILTIN_RETRY_ID,
   runOrganizeMenuSelection,
@@ -11,27 +11,27 @@ import { mergeImportedTemplates, sanitizeAllowRoots, sanitizeTemplateList } from
 import type { TemplateEntry } from "./templates.ts";
 // 润色时限的取值与夹位（连同「为什么必须夹」的证据）唯一来源在 client-timeouts.ts。
 import { organizeFetchTimeoutMs, rawOrganizeTimeoutMsOf } from "./client-timeouts.ts";
-// 注入样式表（纯数据，唯一来源在 client-styles.ts；理由见那份文件头）。
-import { CARD_STYLES } from "./client-styles.ts";
 import { UI_MESSAGES } from "./ui-messages.ts";
 import type { LocaleNs, Translate, UiMessages } from "./ui-messages.ts";
 import type { Context } from "@deepseek-ai/cordis";
 import type { BuiltInLocaleId } from "@deepseek-ai/dsh-client-locale/client";
 import type { InputActions, InputState } from "@deepseek-ai/dsh-client-ui-conversation/client";
-import type { ConfigPageForm } from "@deepseek-ai/dsh-client-ui-plugin-manager/client";
+// 只为合并插件页的 SlotMap 声明（`plugins.bundle.config` 等键）并借用它的视图位类型而引入。
+import type { PluginConfigViewProps } from "@deepseek-ai/dsh-client-ui-plugin-manager/client";
 import type { SlotRegistry } from "@deepseek-ai/dsh-client-ui-renderer/client";
-import type { LocaleDictOf } from "@deepseek-ai/dsh-client-ui-slots";
-import type { ConfigForm } from "@deepseek-ai/dsh-client-ui-settings/client";
+import type { LocaleDictOf } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { ConfigForm, ConfigFormSnapshot } from "@deepseek-ai/dsh-client-ui-settings/client";
 import {
   CardForm,
   EmptyState,
+  ProgressBar,
   SaveBar,
   Section,
-  ensureCardUiCss,
   errorText,
+  formValueEquals,
   isRecord,
+  raceTimeout,
 } from "@jayyuen66/dsh-plugin-shared/client";
-import { raceTimeout } from "@jayyuen66/dsh-plugin-shared/lib/with-timeout";
 import { hasDraftFace, hasInsertFace, useWriteBack } from "./input-writeback.ts";
 import { DIR_PREP_NAMESPACE, createDirPrepReader } from "./remote.ts";
 import type { DirPrepReader } from "./remote.ts";
@@ -308,14 +308,20 @@ class LocalizedOrganizeError extends Error {
   }
 }
 /** 客户端的超时只影响等待：宿主侧的润色超时仍由它自己的 AbortController 收尾。
- *  竞速骨架由 shared `./lib/with-timeout` 收编（与 scrapling 的 withTimeout 剥掉拒绝值
+ *  竞速骨架由 shared 的 `raceTimeout`（`./client`）收编（与 scrapling 的 withTimeout 剥掉拒绝值
  *  构造后逐字同）；拒绝值走 LocalizedOrganizeError——界面按当前语言渲染，不再把中文
  *  硬编码漏进英文界面，文案属领域判断留在回调里。 */
 async function within<Value>(pending: Promise<Value>, timeoutMs: number): Promise<Value> {
   return raceTimeout(pending, timeoutMs, () => new LocalizedOrganizeError("organizeErrTimeout"));
 }
 
-export async function loadBuiltinTemplates(): Promise<BuiltinState> {
+/** 坏载荷兜底文案的注入面：只接受一个键，默认中文（供不经过 apply 的单测直接调用）。 */
+type BuiltinBadPayloadText = (key: "builtinBadPayload") => string;
+
+/** 载入内置精选表；`t` 由界面传入，坏载荷兜底跟随当前语言，未传时回落中文单测口径。 */
+export async function loadBuiltinTemplates(
+  t: BuiltinBadPayloadText = () => UI_MESSAGES.zh.builtinBadPayload,
+): Promise<BuiltinState> {
   if (builtinState.phase === "ready") {
     return builtinState;
   }
@@ -343,7 +349,7 @@ export async function loadBuiltinTemplates(): Promise<BuiltinState> {
               error:
                 typeof rawReason === "string" && rawReason.trim() !== ""
                   ? rawReason
-                  : "内置模板响应不是合法载荷",
+                  : t("builtinBadPayload"),
             };
     } catch (error) {
       settled = { phase: "error", list: [], error: errorText(error) };
@@ -476,7 +482,7 @@ async function runOrganizeFlow(args: {
 
 export type EntryForm = ConfigForm<Record<string, unknown>>;
 
-type FormSnapshot = ConfigPageForm["state"];
+type FormSnapshot = ConfigFormSnapshot<Record<string, unknown>>;
 
 export interface TemplatesSnapshot {
   templates: readonly TemplateEntry[];
@@ -595,7 +601,7 @@ export function persistError(
     opts?.treatEmptyAsReverted === true && persisted.templates.length === 0 && expected.length > 0;
   if (!persisted.ready) {
     message = t("persistUnconfirmed", { action });
-  } else if (!revertedToBase && JSON.stringify(persisted.templates) !== JSON.stringify(expected)) {
+  } else if (!revertedToBase && !formValueEquals(persisted.templates, expected)) {
     message = t("persistRejected", { action, revision: persisted.revision });
   }
   return message;
@@ -610,7 +616,7 @@ export function rootsPersistError(
   let message: string | undefined;
   if (!persisted.ready) {
     message = t("persistUnconfirmed", { action });
-  } else if (JSON.stringify(persisted.allowRoots) !== JSON.stringify(expected)) {
+  } else if (!formValueEquals(persisted.allowRoots, expected)) {
     message = t("persistRejected", { action, revision: persisted.revision });
   }
   return message;
@@ -1008,7 +1014,7 @@ function createOrganizeButton(): (props: KitProps) => ReactNode {
 
     function openMenu(): void {
       if (!snap.fromSettings) {
-        void loadBuiltinTemplates();
+        void loadBuiltinTemplates(props.t);
       }
       setMenuOpen((prev) => !prev);
     }
@@ -1064,7 +1070,7 @@ function createOrganizeButton(): (props: KitProps) => ReactNode {
       onSelect: (id: string) => {
         setMenuOpen(false);
         runOrganizeMenuSelection(id, snap.templates, handleOrganize, () => {
-          void loadBuiltinTemplates();
+          void loadBuiltinTemplates(props.t);
         });
       },
     });
@@ -1156,7 +1162,7 @@ function createTemplateButton(): (props: KitProps) => ReactNode {
         disabled: !canWrite,
         onClick: () => {
           if (!snap.fromSettings) {
-            void loadBuiltinTemplates();
+            void loadBuiltinTemplates(props.t);
           }
           setOpen((prev) => !prev);
         },
@@ -1180,7 +1186,7 @@ function createTemplateButton(): (props: KitProps) => ReactNode {
         // 重试不关菜单：加载完由 store 换代就地列出，用户不必再点开一次。
         if (
           runTemplateMenuSelection(id, templates, pick, () => {
-            void loadBuiltinTemplates();
+            void loadBuiltinTemplates(props.t);
           })
         ) {
           setOpen(false);
@@ -1193,6 +1199,8 @@ function createTemplateButton(): (props: KitProps) => ReactNode {
 // ── 设置页「角色库」卡（shared 卡片骨架）────────────────────────
 
 interface TemplatesCardProps {
+  /** 宿主页给的视图位；bundle 配置只派发 `page`，本卡只实现这一态。 */
+  view?: PluginConfigViewProps["view"];
   t: Translate;
   useCard: <TResult>(selector: (snap: TemplatesSnapshot) => TResult) => TResult;
   set: (field: string, value: unknown) => Promise<boolean>;
@@ -1489,10 +1497,12 @@ function ImportPanel(props: {
           `${t("importErrorPrefix")}${importError}`,
         );
   const importHintEl = createElement("div", { className: "dsu-hint" }, t("importHint"));
+  const importProgress = importBusy ? createElement(ProgressBar, { label: t("importing") }) : null;
   return createElement(
     "div",
     { className: "dpic-importrow" },
     createElement("div", { className: CLASS_ROW_HEAD }, importPathInput, importBtn),
+    importProgress,
     importMsgEl,
     importErrorEl,
     importHintEl,
@@ -1871,7 +1881,7 @@ function createPersistActions(args: PersistActionsArgs): PersistActions {
     setBusy(true);
     void (async () => {
       try {
-        const builtin = await loadBuiltinTemplates();
+        const builtin = await loadBuiltinTemplates(t);
         if (builtin.phase !== "ready") {
           throw new Error(builtin.error);
         }
@@ -2011,16 +2021,16 @@ function TemplatesCard(props: TemplatesCardProps): ReactNode {
 
   useEffect(() => {
     if (!snap.fromSettings) {
-      void loadBuiltinTemplates();
+      void loadBuiltinTemplates(t);
     }
-  }, [snap.fromSettings]);
+  }, [snap.fromSettings, t]);
 
   const [draft, setDraft] = useState<readonly TemplateEntry[]>(templates);
   const [draftFor, setDraftFor] = useState<unknown>(templates);
   useEffect(() => {
     if (draftFor !== templates) {
       setDraftFor(templates);
-      setDraft((prev) => (JSON.stringify(prev) === JSON.stringify(draftFor) ? templates : prev));
+      setDraft((prev) => (formValueEquals(prev, draftFor) ? templates : prev));
     }
   }, [templates, draftFor]);
 
@@ -2029,15 +2039,12 @@ function TemplatesCard(props: TemplatesCardProps): ReactNode {
   useEffect(() => {
     if (rootsFor !== snap.allowRoots) {
       setRootsFor(snap.allowRoots);
-      setRootsDraft((prev) =>
-        JSON.stringify(prev) === JSON.stringify(rootsFor) ? snap.allowRoots : prev,
-      );
+      setRootsDraft((prev) => (formValueEquals(prev, rootsFor) ? snap.allowRoots : prev));
     }
   }, [rootsFor, snap.allowRoots]);
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(templates);
-  const rootsDirty =
-    JSON.stringify(sanitizeAllowRoots(rootsDraft)) !== JSON.stringify(snap.allowRoots);
+  const dirty = !formValueEquals(draft, templates);
+  const rootsDirty = !formValueEquals(sanitizeAllowRoots(rootsDraft), snap.allowRoots);
   const anythingDirty = dirty || rootsDirty;
   const draftActions = createDraftActions(t, draft, rootsDraft, setDraft, setRootsDraft);
   const persistActions = createPersistActions({
@@ -2176,6 +2183,9 @@ function injectInputPlaceholder(ctx: ClientCtx, t: Translate): void {
 /** 注入设置页的「角色库」卡（插件自带卡片，宿主不再生成自动表单页）。
  *  这张卡管的就是「模板」下拉与「润色」▾ 共用的那一份列表。
  *
+ *  `plugins.bundle.config` 由宿主的 ui-plugin-manager 声明：没装它时 `slots.inject` 只挂着等待，
+ *  注册不会发生，卡片自然缺席，也不影响输入框右侧那两个槽——这是可选插槽的预期形态，不是故障。
+ *
  * scope 作为参数传进来而不是就地取：卡片 inject 闭包里的 set/unset 必须落到
  * apply 期取的那**同一份**配置表单上（中途再 get 一次未必是同一个 provider 对象），
  * 而 apply 需要它同时喂给 store 与本函数，故显式传参而不是藏进模块级状态。 */
@@ -2213,17 +2223,6 @@ function apply(ctx: ClientCtx): void {
     },
     "dir-prep-organize: remote reader",
   );
-  ctx.effect(() => {
-    const disposeShared = ensureCardUiCss();
-    const tag = document.createElement("style");
-    tag.id = "dir-prep-organize-css";
-    tag.textContent = CARD_STYLES;
-    document.head.append(tag);
-    return () => {
-      tag.remove();
-      disposeShared();
-    };
-  }, "dir-prep-organize: styles");
 
   const scope = ctx.configForms.get(NS);
   const store = templatesStore(scope);

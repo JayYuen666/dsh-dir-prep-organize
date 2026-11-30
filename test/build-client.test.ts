@@ -4,8 +4,10 @@
 // 卡片字段覆盖由 test/schema-coverage.ts 的夹具提供，两者都不判产物字节。
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
+import vm from "node:vm";
 import { readFileSync } from "node:fs";
-import { singleEntryChunk } from "../build-client.mjs";
+import { buildClient, singleEntryChunk } from "../build-client.mjs";
+import { CARD_STYLES } from "../src/client-styles.ts";
 import { clientFreshnessEvidence } from "./client-freshness.ts";
 
 // 模块表 id 必须等于包名（dsh 的 client-modules 只扫不带子路径的包名条目，并按包名建键）：
@@ -26,6 +28,36 @@ describe("buildClient", () => {
         ? "fresh"
         : `[${pkgName}] client.js 已过期：src/client-entry.ts（或其依赖）变更后未重建。请运行：cd ${pkgDir} && node build-client.mjs`,
     );
+  });
+
+  it("模块加载器把插件样式表交给宿主 renderer 管理", async () => {
+    const out = await buildClient();
+    const sandbox: {
+      loadedDef?: {
+        id?: string;
+        meta?: () => { stylesheets?: Record<string, { text: () => string }> };
+      };
+      window: { __ModuleLoader__: { load: (def: unknown) => void } };
+      console: Console;
+    } = {
+      window: {
+        __ModuleLoader__: {
+          load(def: unknown) {
+            sandbox.loadedDef = def as NonNullable<typeof sandbox.loadedDef>;
+          },
+        },
+      },
+      console,
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(out, sandbox, { timeout: 5000 });
+    const registration = sandbox.loadedDef;
+    assert.ok(registration, "ModuleLoader.load 已执行");
+    assert.equal(registration.id, PKG_NAME);
+    assert.equal(typeof registration.meta, "function", "样式表必须经 meta 注册");
+    const sheets = registration.meta?.().stylesheets;
+    assert.deepEqual(Object.keys(sheets ?? {}), ["src/client-styles.ts"]);
+    assert.equal(sheets?.["src/client-styles.ts"]?.text(), CARD_STYLES);
   });
 });
 

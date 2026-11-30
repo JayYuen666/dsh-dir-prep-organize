@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="720" viewBox="0 0 1180 720" preserveAspectRatio="xMidYMid meet" class="dsh-tc" role="img" aria-labelledby="dsh-tc-title" aria-describedby="dsh-tc-desc" xml:lang="en">
+  <title id="dsh-tc-title">DSH PLUGIN · ROLE LIBRARY SETTINGS: templates and allowed roots</title>
+  <desc id="dsh-tc-desc">The settings card has one role-library section: the toolbar holds Add template and Restore defaults; each template row has emoji, name, group and delete, then description and body, with name and body required. An empty import path imports the bundled agents library top level plus one sub-directory; explicit paths must sit inside an allowed root, and results merge into the draft. Import allowed directories register absolute paths; relative paths and tilde are dropped. Every change stays in the local draft until Save; an empty template list falls back to the built-in curated set.</desc>
+  <defs>
+    <linearGradient id="dsh-tc-bg" x2="100%" y2="100%"><stop offset="0%" stop-color="#0b1218"/><stop offset="100%" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-tc-accent"><stop offset="0%" stop-color="#56c2f0"/><stop offset="100%" stop-color="#8a91ff"/></linearGradient>
+    <linearGradient id="dsh-tc-tile" x2="100%" y2="100%"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".20"/><stop offset="100%" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-tc-chip"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".16"/><stop offset="100%" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <radialGradient id="dsh-tc-glow-cyan"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".22"/><stop offset="100%" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-tc-glow-violet"><stop offset="0%" stop-color="#8a91ff" stop-opacity=".14"/><stop offset="100%" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <pattern id="dsh-tc-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0.5 34V0.5H34" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+    <clipPath id="dsh-tc-canvas"><rect width="1180" height="720"/></clipPath>
+    <symbol id="dsh-tc-sliders" viewBox="0 0 24 24"><path d="M4 3v7m0 4v7M12 3v5m0 4v9M20 3v9m0 4v5"/><rect x="1.5" y="10" width="5" height="4" rx="1"/><rect x="9.5" y="8" width="5" height="4" rx="1"/><rect x="17.5" y="12" width="5" height="4" rx="1"/></symbol>
+    <symbol id="dsh-tc-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="dsh-tc-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+    <symbol id="dsh-tc-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol>
+    <symbol id="dsh-tc-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="dsh-tc-import" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 19h16"/></symbol>
+    <symbol id="dsh-tc-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5ZM8 3v6h8V3M8 21v-7h8v7"/></symbol>
+  </defs>
+  <style>
+    .dsh-tc text{font-family:Inter,'Segoe UI',Arial,'DejaVu Sans',sans-serif}
+    .dsh-tc .tc-title{font-size:31px;font-weight:700;fill:#f2f5fb} .dsh-tc .tc-brand{font-size:13px;font-weight:700;fill:url(#dsh-tc-accent)} .dsh-tc .tc-sub{font-size:15px;fill:#94a0b6}
+    .dsh-tc .tc-section{font-size:16px;font-weight:700;fill:#f2f5fb} .dsh-tc .tc-section-sm{font-size:13.5px}
+    .dsh-tc .tc-body{font-size:12.5px;fill:#d6deec;fill-opacity:.82} .dsh-tc .tc-note{font-size:11.5px;fill:#94a0b6;fill-opacity:.85}
+    .dsh-tc .tc-label{font-size:11.5px;font-weight:700;fill:#56c2f0} .dsh-tc .tc-badge{font-size:12.5px;font-weight:700;fill:#56c2f0} .dsh-tc .tc-emoji{font-size:11.5px;fill:#56c2f0}
+    .dsh-tc .tc-mono{font-family:ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:12px;fill:#56c2f0}
+    .dsh-tc .tc-panel{fill:#ffffff;fill-opacity:.045;stroke:#ffffff;stroke-opacity:.10} .dsh-tc .tc-field{fill:#ffffff;fill-opacity:.03;stroke:#ffffff;stroke-opacity:.07}
+    .dsh-tc .tc-input{fill:#ffffff;fill-opacity:.03;stroke:#ffffff;stroke-opacity:.09} .dsh-tc .tc-inset{fill:#0b0d12;stroke:#ffffff;stroke-opacity:.10} .dsh-tc .tc-rule{fill:none;stroke:#ffffff;stroke-opacity:.10}
+    .dsh-tc .tc-tile{fill:url(#dsh-tc-tile);stroke:#56c2f0;stroke-opacity:.28} .dsh-tc .tc-icon{fill:none;stroke:#56c2f0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .dsh-tc .tc-btn{fill:url(#dsh-tc-chip);stroke:#56c2f0;stroke-opacity:.35} .dsh-tc .tc-warn{fill:#8a91ff;fill-opacity:.10;stroke:#8a91ff;stroke-opacity:.36} .dsh-tc .tc-body.tc-warn-text{fill:#8a91ff;fill-opacity:1}
+  </style>
+  <g clip-path="url(#dsh-tc-canvas)"><rect width="1180" height="720" fill="url(#dsh-tc-bg)"/><circle cx="1015" cy="0" r="330" fill="url(#dsh-tc-glow-cyan)"/><circle cx="0" cy="720" r="300" fill="url(#dsh-tc-glow-violet)"/><rect width="1180" height="720" fill="url(#dsh-tc-grid)"/><rect width="1180" height="3" fill="url(#dsh-tc-accent)"/></g>
+  <text x="56" y="43" class="tc-brand">DSH PLUGIN · ROLE LIBRARY SETTINGS</text><text x="56" y="81" class="tc-title">One card, two editable lists</text>
+  <text x="56" y="112" class="tc-sub">Templates and allowed roots stay local until Save; an empty template list falls back to the built-in curated set.</text>
+  <rect x="946" y="42" width="110" height="30" rx="15" class="tc-btn"/><circle cx="962" cy="57" r="3.5" fill="#56c2f0"/><text x="974" y="61.5" class="tc-badge">local draft</text>
+  <rect x="1072" y="31" width="52" height="52" rx="16" class="tc-tile"/><use href="#dsh-tc-sliders" xlink:href="#dsh-tc-sliders" x="1086" y="45" width="24" height="24" class="tc-icon"/>
+  <rect x="56" y="144" width="700" height="510" rx="18" class="tc-panel"/><text x="76" y="177" class="tc-section">Role library</text><text x="190" y="176" class="tc-note">N items · live count</text>
+  <rect x="434" y="155" width="134" height="32" rx="9" class="tc-btn"/><use href="#dsh-tc-plus" xlink:href="#dsh-tc-plus" x="447" y="162" width="18" height="18" class="tc-icon"/><text x="471" y="175" class="tc-body">Add template</text>
+  <rect x="578" y="155" width="158" height="32" rx="9" class="tc-btn"/><use href="#dsh-tc-undo" xlink:href="#dsh-tc-undo" x="591" y="162" width="18" height="18" class="tc-icon"/><text x="616" y="175" class="tc-body">Restore defaults</text>
+  <rect x="76" y="198" width="660" height="160" rx="12" class="tc-field"/>
+  <rect x="90" y="212" width="56" height="32" rx="8" class="tc-tile"/><text x="118" y="232" text-anchor="middle" class="tc-emoji">emoji</text>
+  <rect x="156" y="212" width="236" height="32" rx="8" class="tc-input"/><text x="168" y="232" class="tc-mono">Name</text><rect x="402" y="212" width="226" height="32" rx="8" class="tc-input"/><text x="414" y="232" class="tc-mono">Group · blank = General</text>
+  <rect x="638" y="212" width="84" height="32" rx="8" class="tc-btn"/><use href="#dsh-tc-trash" xlink:href="#dsh-tc-trash" x="650" y="220" width="16" height="16" class="tc-icon"/><text x="673" y="232" class="tc-note">Delete</text>
+  <rect x="90" y="254" width="632" height="28" rx="8" class="tc-input"/><text x="102" y="272" class="tc-note">Description · shown when a dropdown entry is hovered</text>
+  <rect x="90" y="292" width="632" height="32" rx="8" class="tc-input"/><text x="102" y="312" class="tc-note">Body · inserted at the caret</text><text x="90" y="343" class="tc-note">Name and body are required; empty rows are dropped on Save</text>
+  <rect x="76" y="370" width="660" height="114" rx="12" class="tc-field"/><use href="#dsh-tc-import" xlink:href="#dsh-tc-import" x="90" y="382" width="18" height="18" class="tc-icon"/><text x="116" y="396" class="tc-section tc-section-sm">Import roles</text>
+  <rect x="90" y="408" width="490" height="32" rx="8" class="tc-inset"/><text x="102" y="428" class="tc-note">Empty = bundled agents/ (top + one level); or a .md / directory path</text><rect x="592" y="408" width="130" height="32" rx="8" class="tc-btn"/><text x="657" y="428" text-anchor="middle" class="tc-body">Import roles</text>
+  <text x="90" y="463" class="tc-note">Explicit paths are checked against allowed roots; imports merge into the draft and still need Save.</text>
+  <rect x="76" y="496" width="660" height="146" rx="12" class="tc-field"/><use href="#dsh-tc-folder" xlink:href="#dsh-tc-folder" x="90" y="508" width="18" height="18" class="tc-icon"/><text x="116" y="522" class="tc-section tc-section-sm">Import allowed directories (importAllowRoots)</text>
+  <rect x="90" y="532" width="310" height="28" rx="8" class="tc-inset"/><text x="102" y="550" class="tc-mono">/Users/you/notes</text><rect x="412" y="532" width="310" height="28" rx="8" class="tc-inset"/><text x="424" y="550" class="tc-mono">/Volumes/team-roles</text>
+  <path d="M330 538v16M652 538v16" class="tc-rule"/><text x="365" y="550" text-anchor="middle" class="tc-note">Remove</text><text x="687" y="550" text-anchor="middle" class="tc-note">Remove</text>
+  <rect x="90" y="568" width="490" height="28" rx="8" class="tc-input"/><text x="102" y="586" class="tc-note">Add an absolute directory path to allow imports from</text><rect x="592" y="568" width="130" height="28" rx="8" class="tc-btn"/><text x="657" y="586" text-anchor="middle" class="tc-body">Add root</text>
+  <text x="90" y="612" class="tc-note">Absolute paths only; relative paths and ~ are dropped; <tspan x="90" dy="15">separators normalized and deduped; empty adds no trust.</tspan></text>
+  <rect x="784" y="144" width="340" height="510" rx="18" class="tc-panel"/><text x="804" y="177" class="tc-section">When it writes</text>
+  <text x="804" y="213" class="tc-mono">Edit / add / delete / import</text><text x="804" y="231" class="tc-note">→ local draft only</text>
+  <text x="804" y="265" class="tc-mono">Save</text><text x="804" y="283" class="tc-note">→ writes both lists, then reads back</text>
+  <text x="804" y="317" class="tc-mono">Restore defaults</text><text x="804" y="335" class="tc-note">→ confirm, unset(templates); roots untouched</text>
+  <text x="804" y="369" class="tc-mono">Empty list</text><text x="804" y="387" class="tc-note">→ built-in curated set (host serves it)</text>
+  <path d="M804 409H1104" class="tc-rule"/><text x="804" y="436" class="tc-label">NO SESSION CONTEXT ON THE CARD</text>
+  <text x="804" y="458" class="tc-note">Imports can only use bundled agents/ <tspan x="804" dy="16">and the roots registered below.</tspan></text>
+  <text x="804" y="510" class="tc-note">The same list feeds the composer's Template <tspan x="804" dy="17">dropdown and the Polish ▾ role menu.</tspan></text>
+  <rect x="804" y="562" width="300" height="80" rx="10" class="tc-warn"/><text x="818" y="589" class="tc-body tc-warn-text">Out-of-zone paths fail and echo <tspan x="818" dy="17">the resolved path; no whole-draft</tspan> <tspan x="818" dy="17">fallback or silent allow.</tspan></text>
+  <rect x="56" y="668" width="1068" height="40" rx="14" class="tc-panel"/><rect x="68" y="677" width="3" height="22" rx="1.5" fill="url(#dsh-tc-accent)"/>
+  <use href="#dsh-tc-save" xlink:href="#dsh-tc-save" x="84" y="679" width="18" height="18" class="tc-icon"/><text x="110" y="692" class="tc-body">Save goes through the host settings service: it reads back immediately and reports a mismatch as failure.</text>
+</svg>

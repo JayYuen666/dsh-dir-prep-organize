@@ -6,9 +6,13 @@
 // 理由必须与代码同处（否则下一个人只会看到 `Math.min` 而不知道为什么），而
 // client-entry.ts 已经在 max-lines 的线上，把这块挪出来既保住约束又不给主文件加负担。
 //
-// host 侧对同一件事的夹位见 host.ts 的 clampInt / MAX_TIMER_MS：两边必须用同一种做法，
-// 而 client 半**不 import host.ts**（它打的是浏览器包，host.ts 跑在 node 上），
-// 所以同源靠注释锁定。要统一就把这两个常量一起提进 `@jayyuen66/dsh-plugin-shared`。
+// host 侧对同一件事的夹位见 host.ts 的 MAX_TIMER_MS（`clampInt` 已收编 shared：host 从
+// `./tool`、client 从 `./client` 取同一实现）：
+// 两边必须用同一种做法，而 client 半**不 import host.ts**（它打的是浏览器包，host.ts 跑在
+// node 上），所以同源靠注释锁定。若要再统一，只剩 `MAX_TIMER_MS` 需要提进
+// `@jayyuen66/dsh-plugin-shared`。
+
+import { clampInt } from "@jayyuen66/dsh-plugin-shared/client";
 
 /**
  * `setTimeout` 延时上界（Node/V8 的 2^31-1 ms）。
@@ -43,7 +47,7 @@ export function rawOrganizeTimeoutMsOf(value: Record<string, unknown>): number |
   const usable = isUsableTimeoutMs(raw);
   // 下界也要夹：Math.trunc 会把 (0,1) 的配置值取整成 0，而 0 不是「没超时」而是「立刻超时」，
   // setTimeout 拿到 0 就当场排队，润色请求一发出就判定超时。
-  return usable ? Math.min(Math.max(Math.trunc(raw), 1), MAX_TIMER_MS) : undefined;
+  return usable ? clampInt(raw, 1, MAX_TIMER_MS, 1) : undefined;
 }
 
 /**
@@ -67,5 +71,10 @@ export function organizeFetchTimeoutMs(raw: number | undefined): number {
   // 上界时才会与它相等（那种配置下没有多余空间可留，这是物理上限而不是取舍）。
   const capped = Math.min(base, MAX_TIMER_MS - ORGANIZE_TIMEOUT_SLACK_MS);
   // 下界防负数（base 由上方谓词保证 > 0，这里只是把不变量写全）
-  return Math.trunc(Math.min(Math.max(capped + ORGANIZE_TIMEOUT_SLACK_MS, 1), MAX_TIMER_MS));
+  return clampInt(
+    capped + ORGANIZE_TIMEOUT_SLACK_MS,
+    1,
+    MAX_TIMER_MS,
+    ORGANIZE_TIMEOUT_FALLBACK_MS,
+  );
 }

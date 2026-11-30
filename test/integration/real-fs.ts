@@ -2,10 +2,10 @@
 //
 // 集成层为什么需要它：本包的目录扫描与角色导入此前只被手搓桩喂过，桩的 `contains` 是
 // 「parent.targetKey 前缀 == child.targetKey」的同义反复、`size` 随手一给，于是「插件的
-// 假设对不对」在测试里恒为真。这里换成官方抽象类的子类（13 个抽象成员一个都不能少），
+// 假设对不对」在测试里恒为真。这里换成官方抽象类的子类（16 个抽象成员一个都不能少），
 // 行为按 harness `packages/fs/fs-local/src/{index,fsio}.ts` 复刻，真目录树说了算。
 //
-// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.2）：
+// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.3）：
 //  · resolve：空串/纯空白抛 FS_NOT_FOUND（fsio.ts 的 resolve）；displayPath 保留含 `..` 的物理
 //    拼写，否则 path.resolve 归一（fsio.ts 的 displayPath）；targetKey = 文件的 realpath，
 //    跟随符号链接并取磁盘真实大小写（fsio.ts 的 targetKey）；缺席路径 realpath 最近存在祖先再拼回
@@ -461,6 +461,7 @@ export class DiskFileSystem extends FileSystem {
   // 官方在 FileSystem 上补齐的写入方法三支（补丁式改写、删除、移动/带补丁移动）。本包只读，
   // 拒法与 writeText / editText 同一条：形状按抽象成员签名收窄到实际用到的位数，
   // 返回 `Promise<never>`——永远抛错，所以不需要引入那三个 outcome 类型。
+  // 另有具体方法 `writeBytes`（基类默认拒绝，`FS_IO_ERROR`），子类不必覆写，因此不在本段。
   public override async patchText(target: FsTarget): Promise<never> {
     throw new FsError(
       `refused patch of "${target.displayPath}": test backend is read-only`,

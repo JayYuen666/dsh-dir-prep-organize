@@ -16,8 +16,8 @@
 // 润色链路由客户端自己产生的错误（前置检查、坏回执的兜底话）全部走这里的键，由捕获侧
 // 用当前语言的 t 渲染；宿主回执携带的原文（ctxRes.error 等）不翻译、作为 {message}
 // 原样带出。
-import type { TranslateNS as OfficialTranslateNS } from "@deepseek-ai/dsh-client-ui-slots";
-import type { MessagesCatalog } from "@jayyuen66/dsh-plugin-shared/lib/locale";
+import type { TranslateNS as OfficialTranslateNS } from "@deepseek-ai/dsh-client-ui-slots/client";
+import type { MessagesCatalog } from "@jayyuen66/dsh-plugin-shared/client";
 
 /** 本包设置卡产出的全部界面文案。 */
 export interface UiMessages {
@@ -214,19 +214,21 @@ export interface UiMessages {
   readonly builtinLoading: string;
   /** 内置表拉取失败（含 {message}）：静默显示空列表会被当成"内置角色没了"。 */
   readonly builtinFailed: string;
+  /** 内置表响应不是合法载荷时的兜底（没有 host 原文可带）。 */
+  readonly builtinBadPayload: string;
   /** 内置表拉取失败后的重试按钮。 */
   readonly builtinRetry: string;
 }
 
 /**
  * 本包的文案命名空间 merge 进官方的 `LocaleNamespaceMap`（installed
- * `dsh-client-ui-slots/lib/types/index.d.ts`「Dictionary owners extend via declaration
+ * `dsh-client-ui-slots/lib/types/client/index.d.ts`「Dictionary owners extend via declaration
  * merging (exactly like SlotMap)」）。这不是美化：不 merge 时 `ctx.locale.bind(NS)` 只能
  * 落到官方那条**未类型化**重载（返回 `Translate<string>`），卡片要的窄键集 `t` 就无官方
  * 来源，本地只好手写一份同构签名。
  * ⚠ interface 键位必须是字面量，故用下面的等式常量把它与 client-entry.ts 的 `NS` 钉住。
  */
-declare module "@deepseek-ai/dsh-client-ui-slots" {
+declare module "@deepseek-ai/dsh-client-ui-slots/client" {
   interface LocaleNamespaceMap {
     /** 本包设置卡的全部界面文案键。 */
     "dir-prep-organize": keyof UiMessages;
@@ -245,7 +247,7 @@ export type LocaleNs = typeof LOCALE_NS_KEY;
 
 /**
  * 卡片取文案的函数形状：官方 `TranslateNS<N> = Translate<LocaleKeysOf<N>>`（installed
- * `dsh-client-ui-slots/lib/types/index.d.ts`，而 `Translate<K> =
+ * `dsh-client-ui-slots/lib/types/client/index.d.ts`，而 `Translate<K> =
  * (key: K, params?: Record<string, unknown>) => string`，同文件）。函数类型归官方，
  * 键集就是上面 merge 的 `keyof UiMessages`（外加官方 `LocaleKeysOf` 一并放行的
  * `common` 命名空间键——那是宿主查不到键时的回落，运行时行为见其 `lookup`）。
@@ -260,7 +262,7 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
       "点「导入角色」拉取内置角色库，或用「+ 新增模板」手工写一条；空表时下拉会回落到内置精选角色集。",
     rolesCount: "{count} 条",
     rolesHint:
-      "输入框「模板」下拉与「润色」▾ 角色菜单共用这一份列表，空表即回落到内置精选角色集（生成自插件 agents/ 角色库）。留空点「导入角色」可一键导入内置全部；填路径则按「会话 cwd + 内置角色库 + 下方导入允许目录」放行。编辑后点「保存」生效，重启不丢。",
+      "输入框「模板」下拉与「润色」▾ 角色菜单共用这一份列表，空表即回落到内置精选角色集（生成自插件 agents/ 角色库）。留空点「导入角色」可导入内置角色库（顶层 + 一层子目录）；填路径则按「会话 cwd + 内置角色库 + 下方导入允许目录」放行。编辑后点「保存」生效，重启不丢。",
     statusReadOnly: "设置源不可写：编辑已禁用；下拉仍按当前列表生效。",
     statusNotReady: "设置源未就绪：显示当前生效列表，就绪后可编辑。",
     addTemplate: "+ 新增模板",
@@ -298,21 +300,24 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
     rowAriaText: "模板 {index} 正文",
     importFailedUnknown: "导入失败（未知错误）",
     importEmpty: "目录下没有符合条件的角色 .md（需含 name 的 frontmatter）",
-    importAllDone: "已从内置角色库导入全部 {count} 条{skips}，编辑后点「保存」生效",
+    importAllDone:
+      "已从内置角色库（顶层 + 一层子目录）导入 {count} 条{skips}，编辑后点「保存」生效",
     importFromDone: "已从 {path} 导入 {count} 条{skips}，编辑后点「保存」生效",
     importTruncated: "（回执标记本次导入有内容被上限截断）",
-    importPlaceholder: "留空 = 导入内置全部角色；或填 .md / 目录路径（须在允许根内）",
+    importPlaceholder:
+      "留空 = 导入内置角色库（顶层 + 一层子目录）；或填 .md / 目录路径（须在允许根内）",
     importAriaPath: "角色导入路径",
     importBtnTitle:
-      "留空 = 一键导入内置全部角色；填路径 = 导入该 .md 或目录下的角色（路径须在允许根内）",
+      "留空 = 一键导入内置角色库（顶层 + 一层子目录）；填路径 = 导入该 .md 或目录下的角色（路径须在允许根内）",
     importing: "导入中…",
     importRoles: "导入角色",
     importErrorPrefix: "导入失败：",
     importHint:
-      "导入说明：留空导入内置角色库全部（agents/）；填路径时只放行「会话 cwd」「内置角色库 agents/」与下方「导入允许目录」之内的路径——绝对路径默认拒绝，越界会直接报「导入路径越界」并回显解析后的路径。本卡没有会话上下文，故只能填内置库或已登记目录里的路径。目录扫描顶层 + 一层子目录 .md（跳过隐藏项），文件须含 name 的 frontmatter，正文将提炼为模板正文。",
+      "导入说明：留空导入内置角色库（agents/，顶层 + 一层子目录）；填路径时只放行「会话 cwd」「内置角色库 agents/」与下方「导入允许目录」之内的路径——绝对路径默认拒绝，越界会直接报「导入路径越界」并回显解析后的路径。本卡没有会话上下文，故只能填内置库或已登记目录里的路径。目录扫描顶层 + 一层子目录 .md（跳过隐藏项），文件须含 name 的 frontmatter，正文将提炼为模板正文。",
     skipDeeper: "{count} 个更深层 .md 未扫描（导入只扫两层）",
     // 「两层」「顶层 + 一层子目录」是 host.ts importFromDirectory 的扫描形状写给用户的那句说明：
-    // 改那边的扫描深度，这四个键（skipDeeper / importHint × zh / en）要同步改。
+    // 改那边的扫描深度，这几个导入相关键（skipDeeper / importHint / importAllDone /
+    // importPlaceholder / importBtnTitle / rolesHint × zh / en）都要同步改。
     skipTooLarge: "{count} 个文件超字节上限被跳过",
     skipUnreadable: "{count} 个文件读取失败",
     skipUnnamed: "{count} 个非角色文件（frontmatter 无 name）",
@@ -362,6 +367,7 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
     templatesEmptyHint: "无模板：在设置页「角色库」中添加或恢复默认",
     builtinLoading: "正在载入内置角色模板…",
     builtinFailed: "内置模板加载失败：{message}",
+    builtinBadPayload: "内置模板响应不是合法载荷",
     builtinRetry: "重试",
   },
   en: {
@@ -371,7 +377,7 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
       'Press "Import roles" to pull in the built-in library, or use "+ Add template" to write one by hand; while the list is empty the dropdown falls back to the built-in curated role set.',
     rolesCount: "{count} items",
     rolesHint:
-      'The input-box "Template" dropdown and the "Polish" ▾ role menu share this one list; an empty list falls back to the built-in curated role set (generated from this plugin\'s agents/ role library). Leave the path empty and press "Import roles" to import the whole built-in library; an explicit path is allowed within "session cwd + built-in role library + the import allowed directories below". Press "Save" after editing — it survives restarts.',
+      'The input-box "Template" dropdown and the "Polish" ▾ role menu share this one list; an empty list falls back to the built-in curated role set (generated from this plugin\'s agents/ role library). Leave the path empty and press "Import roles" to import the built-in role library (top level plus one sub-directory level); an explicit path is allowed within "session cwd + built-in role library + the import allowed directories below". Press "Save" after editing — it survives restarts.',
     statusReadOnly:
       "Settings source is read-only: editing is disabled; the dropdown still uses the current list.",
     statusNotReady:
@@ -418,19 +424,19 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
     importFailedUnknown: "Import failed (unknown error)",
     importEmpty: "No qualifying role .md in that directory (frontmatter must contain name)",
     importAllDone:
-      'Imported all {count} entries from the built-in role library{skips}; press "Save" after editing',
+      'Imported {count} entries from the built-in role library (top level plus one sub-directory level){skips}; press "Save" after editing',
     importFromDone: 'Imported {count} entries from {path}{skips}; press "Save" after editing',
     importTruncated: " (the reply flagged some content as truncated by a limit)",
     importPlaceholder:
-      "Empty = import every built-in role; or a .md / directory path (must be inside an allowed root)",
+      "Empty = import the built-in role library (top level plus one sub-directory level); or a .md / directory path (must be inside an allowed root)",
     importAriaPath: "Role import path",
     importBtnTitle:
-      "Empty imports the whole built-in role library in one click; a path imports that .md or the roles in that directory (must be inside an allowed root)",
+      "Empty imports the built-in role library in one click (top level plus one sub-directory level); a path imports that .md or the roles in that directory (must be inside an allowed root)",
     importing: "Importing…",
     importRoles: "Import roles",
     importErrorPrefix: "Import failed: ",
     importHint:
-      'Import notes: an empty path imports the whole built-in role library (agents/); an explicit path is only allowed inside "session cwd", "built-in role library agents/" and the "import allowed directories" below — absolute paths are refused by default, and anything out of bounds reports "import path out of bounds" with the resolved path echoed back. This card has no session context, so explicit paths must live in the built-in library or a registered directory. Directory scans cover the top level plus one level of sub-directory .md files (hidden entries skipped), each file needs a frontmatter name, and its body is condensed into the template text.',
+      'Import notes: an empty path imports the built-in role library (agents/, top level plus one sub-directory level); an explicit path is only allowed inside "session cwd", "built-in role library agents/" and the "import allowed directories" below — absolute paths are refused by default, and anything out of bounds reports "import path out of bounds" with the resolved path echoed back. This card has no session context, so explicit paths must live in the built-in library or a registered directory. Directory scans cover the top level plus one level of sub-directory .md files (hidden entries skipped), each file needs a frontmatter name, and its body is condensed into the template text.',
     skipDeeper: "{count} deeper .md files were not scanned (imports cover two levels)",
     skipTooLarge: "{count} files were skipped for exceeding the byte limit",
     skipUnreadable: "{count} files could not be read",
@@ -485,6 +491,7 @@ export const UI_MESSAGES: MessagesCatalog<UiMessages> = {
       'No templates: add or restore defaults under "Role library" in the settings page',
     builtinLoading: "Loading built-in role templates…",
     builtinFailed: "Failed to load built-in templates: {message}",
+    builtinBadPayload: "The built-in template response is not a valid payload",
     builtinRetry: "Retry",
   },
 };

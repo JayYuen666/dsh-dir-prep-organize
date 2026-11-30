@@ -1,6 +1,6 @@
 // test/integration/host-stack.ts —— 真实宿主服务的装配夹具（任务 #2/#6 共用）。
 //
-// 装的全是真件（发布在 npm 上的同一份 0.2.3-alpha.2，版本与本包 peer 面逐条对齐）：
+// 装的全是真件（发布在 npm 上的同一份 0.2.3-alpha.3，版本与本包 peer 面逐条对齐）：
 //   SessionStore      @deepseek-ai/dsh-session             真会话仓库（cwd 校验、header 冻结）
 //   LlmRuntime        @deepseek-ai/dsh-llm                 真适配器注册表 + 真 stream 流水线
 //   AgentDefaultModel @deepseek-ai/dsh-agent-default-model 真默认模型读取方法（volatile 引用）
@@ -14,7 +14,7 @@
 // `profileContext`（packages/settings/settings/src/index.ts），属于 Loader 启动层，
 // 由 test/integration/settings-boot.test.ts 用真 profile + 真 Loader 专管，不在这里重测。
 //
-// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.2）：
+// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.3）：
 //  · `SessionStore`：服务名 'sessions'（packages/core/session/src/index.ts）、
 //    `get(id)` 缺席回 undefined、`create(id,{meta:{cwd}})` 只收**绝对** cwd
 //    header 冻结后 `cwd` 是只读位（types.ts）。
@@ -24,7 +24,7 @@
 //  · `GenerateOptions` 必填 provider/model/messages，`system` 是 one-shot 专用位
 //    （packages/llm/llm/src/types.ts）——本包 organize 正是 one-shot 形状。
 //  · `AgentDefaultModelConfig.currentSelection()` 现读 volatile 引用
-//    （packages/agent-default-model/src/index.ts，服务名 'agentDefaultModel'）。
+//    （packages/core/agent-default-model/src/index.ts，服务名 'agentDefaultModel'）。
 import { Context } from "@deepseek-ai/cordis";
 import type { Fiber } from "@deepseek-ai/cordis";
 import type Schema from "@deepseek-ai/schemastery";
@@ -34,7 +34,7 @@ import { LlmAdapter, LlmRuntime } from "@deepseek-ai/dsh-llm";
 import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from "@deepseek-ai/dsh-llm";
 import AgentDefaultModel from "@deepseek-ai/dsh-agent-default-model";
 import { brandString } from "@deepseek-ai/dsh-brand";
-import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/lib/locale";
+import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/tool";
 
 import { apply, Config, inject } from "../../host.ts";
 import { DiskFileSystem } from "./real-fs.ts";

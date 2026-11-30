@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" preserveAspectRatio="xMidYMid meet" class="dsh-ib" role="img" aria-labelledby="dsh-ib-title" aria-describedby="dsh-ib-desc" xml:lang="en">
+  <title id="dsh-ib-title">DSH PLUGIN · IMPORT BOUNDARY AND OFF-CARD SETTINGS</title>
+  <desc id="dsh-ib-desc">Imports read three allowed zones only: session endpoints also accept the session working directory, the bundled agents library is always available, and importAllowRoots registers absolute directories. The path check resolves the real target first; relative paths, tilde, dot segments, hidden segments, out-of-zone paths and symlink escapes are refused. Directory scans cover the top level plus one sub-directory and only take .md files with a name in frontmatter. Off-card deployment values are organizeTimeoutMs, maxSnippetBytes and readConcurrency; the latter two take effect on restart.</desc>
+  <defs>
+    <linearGradient id="dsh-ib-bg" x2="100%" y2="100%"><stop offset="0%" stop-color="#0b1218"/><stop offset="100%" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-ib-accent"><stop offset="0%" stop-color="#56c2f0"/><stop offset="100%" stop-color="#8a91ff"/></linearGradient>
+    <linearGradient id="dsh-ib-tile" x2="100%" y2="100%"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".20"/><stop offset="100%" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-ib-chip"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".16"/><stop offset="100%" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <radialGradient id="dsh-ib-glow-cyan"><stop offset="0%" stop-color="#56c2f0" stop-opacity=".22"/><stop offset="100%" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-ib-glow-violet"><stop offset="0%" stop-color="#8a91ff" stop-opacity=".14"/><stop offset="100%" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <pattern id="dsh-ib-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0.5 34V0.5H34" fill="none" stroke="#ffffff" stroke-opacity=".05"/></pattern>
+    <symbol id="dsh-ib-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="dsh-ib-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol>
+    <symbol id="dsh-ib-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5ZM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="dsh-ib-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></symbol>
+    <symbol id="dsh-ib-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6ZM9 12l2 2 4-4"/></symbol>
+    <symbol id="dsh-ib-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="dsh-ib-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-5"/><circle cx="12" cy="18" r="1.5"/></symbol>
+    <symbol id="dsh-ib-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs>
+  <style>
+    .dsh-ib text{font-family:Inter,'Segoe UI',Arial,'DejaVu Sans',sans-serif}
+    .dsh-ib .ib-brand{font-size:13px;font-weight:700;fill:url(#dsh-ib-accent)}
+    .dsh-ib .ib-title{font-size:31px;font-weight:700;fill:#f2f5fb}.dsh-ib .ib-sub{font-size:15px;fill:#94a0b6}
+    .dsh-ib .ib-section,.dsh-ib .ib-scan-title{font-weight:700;fill:#f2f5fb}.dsh-ib .ib-section{font-size:16px}.dsh-ib .ib-scan-title{font-size:13.5px}
+    .dsh-ib .ib-body{font-size:12.5px;fill:#d6deec;fill-opacity:.82}.dsh-ib .ib-note{font-size:11.5px;fill:#94a0b6;fill-opacity:.85}
+    .dsh-ib .ib-label{font-size:11.5px;font-weight:700;fill:#56c2f0}.dsh-ib .ib-check{font-size:12.5px;font-weight:600;fill:#8a91ff}
+    .dsh-ib .ib-mono{font-family:ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:12px;fill:#56c2f0}.dsh-ib .ib-mono.ib-compact{font-size:11.5px}
+    .dsh-ib .ib-panel{fill:#ffffff;fill-opacity:.045;stroke:#ffffff;stroke-opacity:.10}.dsh-ib .ib-card{fill:#ffffff;fill-opacity:.03;stroke:#ffffff;stroke-opacity:.07}
+    .dsh-ib .ib-tile{fill:url(#dsh-ib-tile);stroke:#56c2f0;stroke-opacity:.28}.dsh-ib .ib-deny{fill:#8a91ff;fill-opacity:.08;stroke:#8a91ff;stroke-opacity:.28}
+    .dsh-ib .ib-icon{fill:none;stroke:#56c2f0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <rect width="1180" height="720" fill="url(#dsh-ib-bg)"/><circle cx="1015" cy="0" r="330" fill="url(#dsh-ib-glow-cyan)"/><circle cx="0" cy="720" r="300" fill="url(#dsh-ib-glow-violet)"/>
+  <rect width="1180" height="720" fill="url(#dsh-ib-grid)"/><rect width="1180" height="3" fill="url(#dsh-ib-accent)"/>
+  <text x="56" y="46" class="ib-brand">DSH PLUGIN · IMPORT BOUNDARY &amp; OFF-CARD LIMITS</text>
+  <text x="56" y="85" class="ib-title">Allowed zones are explicit trust</text>
+  <text x="56" y="119" class="ib-sub">Imports read three places only; three deployment values stay off the card.</text>
+  <g transform="translate(908 57)"><rect width="148" height="32" rx="16" fill="url(#dsh-ib-chip)" stroke="#8a91ff" stroke-opacity=".45"/><circle cx="16" cy="16" r="3.5" fill="#8a91ff"/><text x="30" y="20.5" font-size="12.5" font-weight="700" fill="#8a91ff">deny by default</text></g>
+  <rect x="1072" y="47" width="52" height="52" rx="16" class="ib-tile"/><use href="#dsh-ib-shield" x="1086" y="61" width="24" height="24" class="ib-icon"/>
+  <rect x="56" y="148" width="692" height="484" rx="18" class="ib-panel"/><rect x="772" y="148" width="352" height="484" rx="18" class="ib-panel"/>
+  <text x="76" y="180" class="ib-section">Imports read three allowed zones</text>
+  <g transform="translate(76 198)"><rect width="208" height="102" rx="12" class="ib-card"/><rect x="14" y="14" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-home" x="21" y="21" width="18" height="18" class="ib-icon"/><text x="14" y="65" class="ib-body" font-weight="600">Session cwd</text><text x="14" y="85" class="ib-note">session endpoints only</text></g>
+  <g transform="translate(298 198)"><rect width="208" height="102" rx="12" class="ib-card"/><rect x="14" y="14" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-package" x="21" y="21" width="18" height="18" class="ib-icon"/><text x="14" y="65" class="ib-body" font-weight="600">Bundled agents/</text><text x="14" y="85" class="ib-note">shipped library · on-card</text></g>
+  <g transform="translate(520 198)"><rect width="208" height="102" rx="12" class="ib-card"/><rect x="14" y="14" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-folder" x="21" y="21" width="18" height="18" class="ib-icon"/><text x="14" y="65" class="ib-mono ib-compact">importAllowRoots</text><text x="14" y="85" class="ib-note">registered absolute dirs</text></g>
+  <path d="M180 306V322M176 318l4 4 4-4 M402 306V322M398 318l4 4 4-4 M624 306V322M620 318l4 4 4-4" fill="none" stroke="#56c2f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="76" y="330" width="652" height="46" rx="12" fill="#8a91ff" fill-opacity=".10" stroke="#8a91ff" stroke-opacity=".36"/><use href="#dsh-ib-filter" x="90" y="344" width="18" height="18" class="ib-icon"/>
+  <text x="118" y="357" class="ib-check">Path check: resolve the real target, then require an allowed zone</text>
+  <text x="76" y="404" class="ib-label">REFUSED</text><rect x="76" y="416" width="652" height="54" rx="12" class="ib-deny"/>
+  <text x="90" y="438" class="ib-body">relative · ~ · <tspan class="ib-mono">.</tspan> / <tspan class="ib-mono">..</tspan> · hidden segments</text>
+  <text x="90" y="457" class="ib-body">outside the zones · symlink escape · missing dirs</text>
+  <rect x="76" y="486" width="652" height="100" rx="12" class="ib-card"/><text x="90" y="509" class="ib-scan-title">Directory scan shape</text>
+  <text x="90" y="531" class="ib-body">Top level + one sub-directory; hidden and out-of-zone targets skipped.</text>
+  <text x="90" y="551" class="ib-body">Only .md with a name in frontmatter; the body becomes template text.</text>
+  <text x="90" y="571" class="ib-body">deeper / too large / unreadable / not a role / escaped: counted per class</text>
+  <text x="76" y="612" class="ib-note">No session on the card: on-card imports use the bundled library and registered roots only.</text>
+  <text x="792" y="180" class="ib-section">Off-card deployment values</text>
+  <g transform="translate(792 198)"><rect width="312" height="110" rx="12" class="ib-card"/><use href="#dsh-ib-clock" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="29" class="ib-mono">organizeTimeoutMs</text><text x="16" y="58" class="ib-body">120000 ms · read per request</text><text x="16" y="78" class="ib-note">client fetch adds a 5000 ms allowance</text><text x="16" y="96" class="ib-note">clamped to [1, 2147483647]</text></g>
+  <g transform="translate(792 320)"><rect width="312" height="110" rx="12" class="ib-card"/><use href="#dsh-ib-file" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="29" class="ib-mono">maxSnippetBytes</text><text x="16" y="58" class="ib-body">262144 · per-file snippet limit</text><text x="16" y="78" class="ib-note">over the limit: the whole file is skipped</text><text x="16" y="96" class="ib-note">takes effect on restart</text></g>
+  <g transform="translate(792 442)"><rect width="312" height="110" rx="12" class="ib-card"/><use href="#dsh-ib-gauge" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="29" class="ib-mono">readConcurrency</text><text x="16" y="58" class="ib-body">8 · parallel key-file reads</text><text x="16" y="78" class="ib-note">clamped to [1, 64]; zero would hang</text><text x="16" y="96" class="ib-note">takes effect on restart</text></g>
+  <text x="792" y="576" class="ib-note">organizeTimeoutMs applies to the next request;<tspan x="792" y="594">the other two need a restart.</tspan></text>
+  <text x="792" y="612" class="ib-note">Set them in settings.yaml or the row's config:</text>
+  <rect x="56" y="650" width="1068" height="46" rx="14" class="ib-panel"/><rect x="68" y="662" width="3" height="22" rx="1.5" fill="url(#dsh-ib-accent)"/>
+  <use href="#dsh-ib-shield" x="84" y="664" width="18" height="18" class="ib-icon"/><text x="110" y="677" class="ib-body">Deny by default: an empty allow list trusts no extra directory; refusals echo the resolved path.</text>
+</svg>

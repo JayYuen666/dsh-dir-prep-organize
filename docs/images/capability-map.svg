@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="720" viewBox="0 0 1180 720" role="img" aria-labelledby="title desc" aria-describedby="desc" font-family="Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title id="title">DSH PLUGIN &#183; INPUT DOCK &#8212; Polish and templates beside the composer</title>
+  <desc id="desc">A split polish button and a template dropdown live right next to the input box.</desc>
+  <defs>
+    <linearGradient id="dsh-bg" x2="100%" y2="100%"><stop stop-color="#0b1218"/><stop offset="1" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-accent"><stop stop-color="#56c2f0"/><stop offset="1" stop-color="#8a91ff"/></linearGradient>
+    <linearGradient id="dsh-edge"><stop stop-color="#56c2f0"/><stop offset=".5" stop-color="#8a91ff"/><stop offset="1" stop-color="#56c2f0"/></linearGradient>
+    <linearGradient id="dsh-wash"><stop stop-color="#56c2f0" stop-opacity=".16"/><stop offset="1" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <linearGradient id="dsh-icon-bg" x2="100%" y2="100%"><stop stop-color="#56c2f0" stop-opacity=".20"/><stop offset="1" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-polish" x2="0%" y2="100%"><stop stop-color="#56c2f0"/><stop offset="1" stop-color="#2a7fc0"/></linearGradient>
+    <radialGradient id="dsh-glow-top" gradientUnits="userSpaceOnUse" cx="1014.8" cy="0" r="330"><stop stop-color="#56c2f0" stop-opacity=".22"/><stop offset="1" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-glow-bottom" gradientUnits="userSpaceOnUse" cx="0" cy="720" r="300"><stop stop-color="#8a91ff" stop-opacity=".14"/><stop offset="1" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <pattern id="dsh-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M.5 34V.5H34" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+    <circle id="dsh-dot" r="2.2" fill="#56c2f0" fill-opacity=".8"/>
+    <symbol id="dsh-tree" viewBox="0 0 24 24"><rect x="2.5" y="10" width="7" height="4" rx="1"/><rect x="15" y="4" width="7" height="4" rx="1"/><rect x="15" y="16" width="7" height="4" rx="1"/><path d="M9.5 12H12M15 6h-2a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h2"/></symbol>
+    <symbol id="dsh-wand" viewBox="0 0 24 24"><path d="m15 4 5 5L7 22l-5-5zM14 7l3 3M9 2h2M19 12h2M2 9h2"/></symbol>
+    <symbol id="dsh-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4m4-5 5 5 5-5m-5 5V3"/></symbol>
+    <symbol id="dsh-caret-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4M6 12H2M12 6V2M12 22v-4"/></symbol>
+    <symbol id="dsh-pen" viewBox="0 0 24 24"><path d="M21.17 6.81a1 1 0 0 0-3.09-3.09L3 18.75V21h3.25Z"/></symbol>
+    <symbol id="dsh-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1zM9 12l2 2 4-4"/></symbol>
+    <symbol id="dsh-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <g id="dsh-card-base">
+      <rect width="258" height="150" rx="18" fill="#fff" fill-opacity=".045" stroke="#fff" stroke-opacity=".10"/>
+      <rect x="16" y="16" width="36" height="36" rx="11" fill="url(#dsh-icon-bg)" stroke="#56c2f0" stroke-opacity=".28"/>
+      <use href="#dsh-dot" x="18" y="62"/><use href="#dsh-dot" x="18" y="82"/><use href="#dsh-dot" x="18" y="102"/>
+      <rect x="16" y="116" width="226" height="22" rx="11" fill="url(#dsh-wash)" stroke="currentColor" stroke-opacity=".35"/>
+    </g>
+  </defs>
+  <style>
+    .dsh-strong{fill:#f2f5fb;font-weight:700} .dsh-copy{fill:#d6deec;fill-opacity:.82} .dsh-muted{fill:#94a0b6;fill-opacity:.9}
+    .dsh-icon{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round} .dsh-status{fill:currentColor;font-size:11.5px;font-weight:600;text-anchor:middle}
+    .dsh-outline{fill:#fff;fill-opacity:.03;stroke:#56c2f0;stroke-opacity:.45;stroke-width:1.1} .dsh-soft{fill:#fff;fill-opacity:.03;stroke:#fff;stroke-opacity:.07}
+  </style>
+  <g aria-hidden="true"><rect width="1180" height="720" fill="url(#dsh-bg)"/><rect width="1180" height="720" fill="url(#dsh-glow-top)"/><rect width="1180" height="720" fill="url(#dsh-glow-bottom)"/><rect width="1180" height="720" fill="url(#dsh-grid)"/><rect width="1180" height="3" fill="url(#dsh-edge)" opacity=".495"/></g>
+  <text x="56" y="48" font-size="12.5" font-weight="700" fill="url(#dsh-accent)">DSH PLUGIN &#183; INPUT DOCK</text>
+  <text x="56" y="86" font-size="31" class="dsh-strong">Polish and templates beside the composer</text>
+  <text x="56" y="120" font-size="15" class="dsh-muted">A split polish button and a template dropdown live right next to the input box.</text>
+  <rect x="870" y="45" width="186" height="30" rx="15" fill="url(#dsh-wash)" stroke="#56c2f0" stroke-opacity=".4"/><circle cx="886" cy="60" r="3.5" fill="#56c2f0"/><text x="898" y="64.5" font-size="12.5" font-weight="600" fill="#56c2f0">6 capability surfaces</text>
+  <rect x="1072" y="34" width="52" height="52" rx="16" fill="url(#dsh-icon-bg)" stroke="#56c2f0" stroke-opacity=".28"/><use href="#dsh-tree" x="1086" y="48" width="24" height="24" class="dsh-icon" color="#56c2f0" aria-hidden="true"/>
+  <g aria-hidden="true"><path d="M314 235H326V559H314M314 397H326M326 337H338M866 235H854V559H866M866 397H854M854 337H842" fill="none" stroke="#94a0b6" stroke-opacity=".42" stroke-width="1.2" stroke-dasharray="4 4"/><use href="#dsh-dot" x="326" y="337"/><use href="#dsh-dot" x="854" y="337"/></g>
+  <g font-size="12.2" color="#56c2f0">
+    <g transform="translate(56 160)"><use href="#dsh-card-base"/><use href="#dsh-wand" x="24.5" y="24.5" width="19" height="19" class="dsh-icon"/><text x="64" y="39" class="dsh-strong" font-size="15">Split polish button</text>
+      <text x="32" y="66" class="dsh-copy">main key: direct polish<tspan x="32" dy="20">&#9662; menu: role-styled rewrite</tspan><tspan x="32" dy="20">role text only in &lt;data&gt; fence</tspan></text><text x="129" y="131" class="dsh-status">error flashes 4s &#183; draft intact</text></g>
+    <g transform="translate(56 322)"><use href="#dsh-card-base"/><use href="#dsh-tree" x="24.5" y="24.5" width="19" height="19" class="dsh-icon"/><text x="64" y="39" class="dsh-strong" font-size="15">Allowed roots</text>
+      <text x="32" y="66" class="dsh-copy">absolute dirs only; ~ dropped<tspan x="32" dy="20">cwd &#183; built-ins &#183; roots</tspan><tspan x="32" dy="20">. / .. / hidden segments denied</tspan></text><text x="129" y="131" class="dsh-status">out-of-root &#8594; 403 + roots listed</text></g>
+    <g transform="translate(56 484)"><use href="#dsh-card-base"/><use href="#dsh-download" x="24.5" y="24.5" width="19" height="19" class="dsh-icon"/><text x="64" y="39" class="dsh-strong" font-size="15">Import</text>
+      <text x="32" y="66" class="dsh-copy">empty path: built-in agents/<tspan x="32" dy="20">explicit paths pass roots first</tspan><tspan x="32" dy="20">skip counts reported as-is</tspan></text><text x="129" y="131" class="dsh-status">read-only &#183; zero model calls</text></g>
+    <g transform="translate(866 160)" color="#8a91ff"><use href="#dsh-card-base"/><use href="#dsh-caret-icon" x="24.5" y="24.5" width="19" height="19" class="dsh-icon" color="#56c2f0"/><text x="64" y="39" class="dsh-strong" font-size="15">Caret-safe insertion</text>
+      <text x="32" y="66" class="dsh-copy">captureInsertion() takes caret<tspan x="32" dy="20">insertText validates the span</tspan><tspan x="32" dy="20">stale or submitting &#8594; refused</tspan></text><text x="129" y="131" class="dsh-status">no whole-draft fallback</text></g>
+    <g transform="translate(866 322)" color="#8a91ff"><use href="#dsh-card-base"/><use href="#dsh-pen" x="24.5" y="24.5" width="19" height="19" class="dsh-icon" color="#56c2f0"/><text x="64" y="39" class="dsh-strong" font-size="15">Template library</text>
+      <text x="32" y="66" class="dsh-copy">row-level CRUD per template<tspan x="32" dy="20">groups; emoji &#8804; 12 code points</tspan><tspan x="32" dy="20">save once from a local draft</tspan></text><text x="129" y="131" class="dsh-status">reset = unset(templates)</text></g>
+    <g transform="translate(866 484)" color="#8a91ff"><use href="#dsh-card-base"/><use href="#dsh-shield" x="24.5" y="24.5" width="19" height="19" class="dsh-icon" color="#56c2f0"/><text x="64" y="39" class="dsh-strong" font-size="15">Model &amp; write-back</text>
+      <text x="32" y="66" class="dsh-copy">live agent model first<tspan x="32" dy="20">finish.kind === stop only</tspan><tspan x="32" dy="20">rechecks session/rev/phase</tspan></text><text x="129" y="131" class="dsh-status">stale results never written</text></g>
+  </g>
+  <rect x="338" y="160" width="504" height="222" rx="16" class="dsh-outline"/>
+  <text x="362" y="210" font-size="15.5" class="dsh-muted">Draft a refactor plan for the auth module&#8230;<tspan dx="2" fill="#56c2f0" fill-opacity="1" font-size="18" aria-hidden="true">|</tspan></text>
+  <text x="362" y="248" font-size="12.2" class="dsh-muted">cursor at | &#8212; templates insert right here,<tspan x="362" dy="19">quotes and attachments untouched</tspan></text>
+  <path d="M362 294H818" stroke="#94a0b6" stroke-opacity=".22"/>
+  <rect x="496" y="316" width="158" height="42" rx="21" fill="url(#dsh-polish)"/><path d="M612 316h21a21 21 0 0 1 0 42h-21Z" fill="#0a0f16" fill-opacity=".08"/><path d="M612 316v42" stroke="#0a0f16" stroke-opacity=".32"/>
+  <text x="554" y="342" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0a0f16">Polish</text><use href="#dsh-chevron" x="624" y="328" width="18" height="18" class="dsh-icon" color="#0a0f16"/>
+  <rect x="666" y="316" width="152" height="42" rx="21" class="dsh-outline"/><text x="686" y="342" font-size="13.5" font-weight="700" fill="#56c2f0">Templates</text><use href="#dsh-chevron" x="781" y="328" width="18" height="18" class="dsh-icon" color="#56c2f0"/>
+  <rect x="338" y="414" width="504" height="174" rx="18" class="dsh-soft"/><text x="362" y="448" font-size="12" font-weight="700" fill="#56c2f0">WHERE IT MOUNTS</text>
+  <use href="#dsh-dot" x="364" y="473"/><use href="#dsh-dot" x="364" y="499"/><use href="#dsh-dot" x="364" y="525"/>
+  <text x="378" y="477" font-size="12.2" class="dsh-copy">dock slot conversation.input.right &#183; order 99 / 100<tspan x="378" dy="26">placeholder chain slot conversation.input.placeholder</tspan><tspan x="378" dy="26">card data plane: dirPrepOrganize remote</tspan><tspan x="378" dy="20">over the host /api gateway</tspan></text>
+  <rect x="56" y="650" width="1068" height="46" rx="14" class="dsh-soft"/><rect x="72" y="662" width="3" height="22" rx="1.5" fill="url(#dsh-accent)"/><text x="88" y="678" font-size="13.5" class="dsh-copy">No model tools, no plugin HTTP routes; the role library is vendored upstream MIT data, never hand-edited.</text>
+</svg>

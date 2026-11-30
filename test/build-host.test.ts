@@ -4,7 +4,8 @@
 // 角色库（host.ts 的 `AGENTS_DIR`），而 `import.meta.dirname` 取的是**运行期模块自身所在目录**。
 // 产物一旦挪进 dist/，AGENTS_DIR 就静默指向 <pkg>/dist/agents（不存在），「导入内置
 // 全部」直接空集——不报错、只是没有角色。故这里同时锁三件事：
-//   1. 跨包依赖在产物里保持 external（内联会把 shared 的模块级状态复制成多份）；
+//   1. shared 的 /tool 导入先收窄 type-only、再拆成 internal/tool/<module> 外部导入，
+//      其余跨包依赖保持 external（/client 仍是单例行）；
 //   2. 产物里没有 `from "./x.ts"` 残留（残留 = Node 载入即 ERR_UNSUPPORTED…）；
 //   3. 产物目录 === host.ts 目录，且产物里的 AGENTS_DIR 仍是 import.meta.dirname
 //      相对式（没被折成绝对路径常量）。
@@ -71,40 +72,37 @@ describe("dir-prep-organize host 构建", () => {
     );
   });
 
-  it("产物里跨包依赖保持 external（含 shared 子路径说明符）", async () => {
+  it("产物里 shared /tool 已拆成 internal/tool 外部导入，其余跨包依赖保持 external", async () => {
     const text = artifactText(await buildHost(), "host.js");
-    // 子路径：external 判据必须按「包名段」匹配，字符串项精确匹配不到 `/lib/record` 这种子路径。
-    // 本条由"只查包名前缀"升级为逐个列名——前缀断言会被任意一条 shared 子路径满足，
-    // 看不见 lib/record 哪天被内联（该批评见 zvec-grep 的 test/build-host.test.ts 注释）。
-    for (const subpath of [
-      "lib/locale",
-      "lib/record",
-      "lib/errors",
-      "lib/instance-lock",
-      "lib/remote-marker",
-    ]) {
-      assert.ok(
-        text.includes(`from "@jayyuen66/dsh-plugin-shared/${subpath}"`),
-        `shared/${subpath} 必须留在产物里（内联 = shared 单例被复制）`,
-      );
-    }
+    // shared 的 `/tool` 在构建期被拆成 `internal/tool/<module>` 的具名外部导入；
+    // 整条 barrel 不应残留，实现也不应被内联。
+    // `/client` 是宿主模块表里的单例行，仍必须 external。
     assert.ok(
-      text.includes('from "@deepseek-ai/dsh-brand"'),
+      !/"@jayyuen66\/dsh-plugin-shared\/tool"/u.test(text),
+      "shared/tool 整条 barrel 不应残留在产物里",
+    );
+    assert.ok(
+      text.includes('"@jayyuen66/dsh-plugin-shared/internal/tool/'),
+      "shared 的具名导入应保留为 internal/tool/<module> 外部说明符",
+    );
+    // 压缩档下 import 语句没有空格（`import{a}from"x"`），所以判据一律按 `from\s*["']` 匹配。
+    assert.ok(
+      /from\s*["']@deepseek-ai\/dsh-brand["']/u.test(text),
       "dsh-brand 必须外部化（做法 A：值导入落 peerDependencies、不进 dependencies，内联=复制官方构造器）",
     );
     assert.ok(!/^function brandString\(/mu.test(text), "产物不得内联 brandString 的函数体");
     // 设置 schema 引擎 = 宿主 fork 的 schemastery：0.1.7 的 `.volatile()` 只有它有实现，
     // 公共包既没有该方法、解析出的 volatile 字段也仍是普通值（读不到设置卡写进去的值）。
     assert.ok(
-      text.includes('from "@deepseek-ai/schemastery"'),
+      /from\s*["']@deepseek-ai\/schemastery["']/u.test(text),
       "@deepseek-ai/schemastery（宿主 fork，设置 schema 引擎）必须以裸说明符留在产物里",
     );
     // 反向锁：不得退回公共 schemastery。
     assert.ok(
-      !/from\s+["']schemastery["']/u.test(text),
+      !/from\s*["']schemastery["']/u.test(text),
       "host.js 不得再值导入公共 schemastery（0.1.7 volatile 解析只在宿主 fork 里）",
     );
-    assert.ok(text.includes('from "node:path"'), "node: 内建不打包");
+    assert.ok(text.includes('"node:path"'), "node: 内建不打包");
   });
 
   it("产物里没有本地 .ts说明符残留", async () => {
@@ -129,8 +127,12 @@ describe("dir-prep-organize host 构建", () => {
       `host.js（${String(host.length)} 字符）应当明显小于模板数据产物（${String(data.length)} 字符）`,
     );
     // 宿主侧保留的只有「指向产物的 URL + import」这一步，不能出现表本身。
-    assert.ok(
-      host.includes('new URL("templates.data.mjs", import.meta.url)'),
+    // 压缩档会把实参之间的空格折掉、把普通字符串字面量的引号统一成最短形态
+    // （实测 `new URL(\`templates.data.mjs\`,import.meta.url)`），所以判据按
+    // 「引号类 + 允许空白」匹配，只锁相对定位这一事实本身。
+    assert.match(
+      host,
+      /new URL\([`"']templates\.data\.mjs[`"']\s*,\s*import\.meta\.url\)/u,
       "host.js 必须保留对 templates.data.mjs 的相对定位（与 AGENTS_DIR 同一套定位理由）",
     );
     assert.ok(!host.includes("DEFAULT_TEMPLATES = ["), "模板表字面量不得回到 host.js");
@@ -142,9 +144,10 @@ describe("dir-prep-organize host 构建", () => {
     const artifacts = await buildHost();
     // ① host.js 仍是「运行时相对定位」，没有被构建成绝对路径字面量。
     const host = artifactText(artifacts, "host.js");
-    assert.ok(
-      host.includes('path.join(import.meta.dirname, "agents")'),
-      "AGENTS_DIR 必须保持 import.meta.dirname 相对式",
+    assert.match(
+      host,
+      /\.join\(import\.meta\.dirname,\s*[`"']agents[`"']\)/u,
+      "AGENTS_DIR 必须保持 import.meta.dirname 相对式（局部导入名可被 rolldown 重命名）",
     );
     // ② 每个产物的写到磁盘路径都在包根直下（不进 dist/）。这一条原本是对构建脚本源码做文本
     // 匹配，写法一改就失效；改成对 buildHost() 的返回值断言——要守的不变式没变，但不再
@@ -207,9 +210,32 @@ describe("读取方法基座的外部化（dsh-typert-protocol）", () => {
   it("remote 标记与服务基类保持裸说明符，不被复制进本包产物", async () => {
     const out = artifactText(await buildHost(), "host.js");
     assert.ok(
-      out.includes('from "@deepseek-ai/dsh-typert-protocol"'),
+      /from\s*["']@deepseek-ai\/dsh-typert-protocol["']/u.test(out),
       "dsh-typert-protocol 必须外部化",
     );
     assert.ok(!/^class TypertRemoteService\b/mu.test(out), "产物不得内联 TypertRemoteService");
+  });
+});
+
+describe("remote 方法的 wire 名不被 mangle 压掉", () => {
+  it("带参方法的形参名保持原名（build-host.mjs 的 mangle.reserved 生效）", async () => {
+    const out = artifactText(await buildHost(), "host.js");
+    // Typert 在没有 strict 定义时按 `Function.prototype.toString` 读形参名当 wire 名；
+    // reserved 漏一个名字，产物里它就是单字母，客户端按原名发、宿主按短名收，每次调用
+    // 都被 `gateway/arguments-invalid` 拒绝，而构建与其余门禁全绿。无参方法没有 wire 名，
+    // 不在本判据里。
+    const expected: readonly (readonly [method: string, params: string])[] = [
+      ["context", "request"],
+      // 客户端 src/remote.ts 的 model descriptor 也写 request；两半必须同字。
+      ["model", "request"],
+      ["organize", "request"],
+      ["importTemplates", "request"],
+    ];
+    for (const [method, params] of expected) {
+      assert.ok(
+        new RegExp(String.raw`\b${method}\(${params}\)`, "u").test(out),
+        `${method} 的形参名应保持「${params}」，实际被压缩改写了`,
+      );
+    }
   });
 });

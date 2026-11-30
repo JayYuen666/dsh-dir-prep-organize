@@ -8,10 +8,11 @@
 //   ② 软链的 targetKey 身份（宿主 fsio.ts 的 realpath 派生）在 contains/去重上是否一致；
 //   ③ 真错误（FS_NOT_TEXT / FS_NOT_DIRECTORY / FS_TOO_LARGE）经本包降级后计到哪一格。
 //
-// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.2）：
-//  · `FileSystem` 抽象接口的 13 位成员：packages/fs/fs/src/index.ts 的 resolve / processPath /
+// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.3）：
+//  · `FileSystem` 抽象接口的 16 位成员：packages/fs/fs/src/index.ts 的 resolve / processPath /
 //    fileUrl / contains / stat / lstat / readText / streamText / readBytes / readByteRange /
-//    listDir / writeText / editText；
+//    listDir / writeText / editText / patchText / deleteFile / moveFile；
+//    `writeBytes` 是带默认拒绝的具体方法（`FS_IO_ERROR`），子类无需覆写；
 //    `declare module { interface Context { fs: FileSystem } }` 也在同一份声明里。
 //  · `FsDirEntry`：name/type('file'|'directory'|'other')/target/version?/size?
 //    packages/fs/fs/src/types.ts —— 注意联合里**没有 'symlink'**，故软链在 listDir
@@ -146,7 +147,7 @@ describe("真实 FileSystem 抽象类：装配与身份", () => {
     );
   });
 
-  it("软链让别名共用同一把 targetKey，而 lstat 仍能认出末段是链（fsio.ts:165/263）", async () => {
+  it("软链让别名共用同一把 targetKey，而 lstat 仍能认出末段是链（fs 的 resolve/lstat 契约）", async () => {
     const { fs, root } = tree();
     await mkdir(path.join(root, "src"), { recursive: true });
     const real = await disk(path.join(root, "src", "real.ts"), "export const a = 1;\n");
@@ -276,7 +277,7 @@ describe("collectDirContext 在真实磁盘上", () => {
     const src = result.entries.find((item) => item.name === "src");
     assert.ok(src !== undefined, "src 目录必须列出");
     assert.equal(src.isDir, true);
-    assert.equal(src.snippet, undefined, "目录永不带摘要（host.ts:759）");
+    assert.equal(src.snippet, undefined, "目录永不带摘要（collectDirContext 的 snippet 判定）");
     // SECRET_PATTERN 优先于扩展名：.env 就算改成 .json 也不许被摘
     assert.equal(result.entries.find((item) => item.name === ".env")?.snippet, undefined);
     assert.equal(result.truncated, false);
@@ -299,7 +300,11 @@ describe("collectDirContext 在真实磁盘上", () => {
     const result = await collectDirContext(fs, root, MESSAGES);
     assert.equal(result.skipped.unreadable, 1, "只有带 NUL 的那枚算读失败");
     assert.equal(result.skipped.tooLarge, 0);
-    assert.equal(result.truncated, true, "有跳过就必须让 truncated 为真（host.ts:764）");
+    assert.equal(
+      result.truncated,
+      true,
+      "有跳过就必须让 truncated 为真（collectDirContext 的 truncated 汇总）",
+    );
     assert.equal(result.entries.find((item) => item.name === "package.json")?.snippet, '{"a":1}');
   });
 
@@ -447,7 +452,7 @@ describe("collectAgentTemplates 在真实磁盘上", () => {
       assert.deepEqual(
         result.entries.map((item) => item.name),
         ["里面"],
-        "链外文件 realpath 后不在父目录之内，mdCandidates 的 contains 门必须拦住（host.ts:986-996）",
+        "链外文件 realpath 后不在父目录之内，mdCandidates 的 contains 门必须拦住",
       );
     } finally {
       await rm(outside, { force: true });
@@ -468,7 +473,7 @@ describe("collectAgentTemplates 在真实磁盘上", () => {
         allowRoots: [],
       },
     );
-    assert.notEqual(outsideRoot.error, undefined, "允许根之外一律拒（host.ts:792-809）");
+    assert.notEqual(outsideRoot.error, undefined, "允许根之外一律拒（允许根判定）");
     assert.deepEqual(outsideRoot.entries, []);
   });
 

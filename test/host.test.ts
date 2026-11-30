@@ -13,6 +13,10 @@ import { mkdtemp, writeFile, mkdir, readdir, stat, readFile } from "node:fs/prom
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { brandString } from "@deepseek-ai/dsh-brand";
+import {
+  clampInt,
+  isWorkingDirectoryService as isWorkingDirectory,
+} from "@jayyuen66/dsh-plugin-shared/tool";
 
 import {
   collectDirContext as collectDirContextWithDict,
@@ -25,9 +29,7 @@ import {
   Config,
   extractRecentTurns,
   importAllowRootsOf,
-  clampInt,
   sanitizeLimits,
-  isWorkingDirectory,
   workingDirectoryOf,
 } from "../host.ts";
 import type { FsInfo, FsVersion } from "@deepseek-ai/dsh-fs";
@@ -972,7 +974,7 @@ describe("0.1.7 隐式注册验收", () => {
     );
   });
 
-  // 复制式字段覆盖门禁（test/schema-coverage.ts，同 ctx-observe/quality-gate 做法）：解析
+  // 复制式字段覆盖门禁（test/schema-coverage.ts，同类插件的做法）：解析
   // host.ts 的 Schema.object 字段名，断言卡片半逐个绑定；漏项必须显式列入 allowUnbound 并
   // 写理由，helper 同时反向校验被豁免项确实未绑定（豁免表当不了后门）。helper 只交回问题
   // 清单、不自己登记用例（vitest/require-hook 不收 hook 外的 setup），断言写在本用例体内。

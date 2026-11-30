@@ -4,6 +4,14 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。最新版本在最上。这里的偏离是刻意的：版本标题
 不写发布日期，各版发布时间以 npm registry 为准（`npm view <包名> time` 取得到）。
 
+## 0.1.17
+
+shared 经 catalog 抬到 `^0.3.1`：运行期入口收敛为 `./tool` / `./client`，本仓导入与 Remote 读取器（`parseOrThrow` / `remoteMounterOf`）迁到新入口；本地的 `clampInt`、`hasMethods`、工作目录形状守卫与 `markRemote` 副本删除，改由 shared 提供，host 构建经 `toolImportTransform` 拆分 `/tool`；client 仍按 `dsh.client.external` 外置 `/client`。宿主基线同步切到 `dsh 0.2.3-alpha.3`（devDependencies 全族精确钉 alpha.3）；客户端对 `ui-slots` / `ui-primitives` 的导入改走 `<包名>/client`（包根保留兼容，`ui-messages.ts` 的 `declare module` 同批改名）；`dsh.client.immediately` 改为 `false`，不再进启动预取层（bundle 随 Loader 条目到达）；`react` / `react-dom` 开发依赖抬到 `^19.3.1`，并以 optional peer 声明。devDependencies 补 `@deepseek-ai/dsh-fs-patch`、`@deepseek-ai/dsh-output-retention` 与 `@rolldown/plugin-transform-imports`（peer 同步）。设置卡的脏值判等改用 shared 的 `formValueEquals`（`null` / `undefined` / 缺键按同值处理）；「一键导入内置角色库」的范围收窄为顶层 + 一层子目录（两份 README 同步）。角色库、默认配置与整理行为不变。
+
+发布面不再随包发 `types/` 声明：`exports["."]` 回到纯运行期映射，`files`、`check` 与 `prepack` 去掉声明链，`build-types.mjs`、`tsconfig.types.json` 与声明相关用例一并退役；README 的声明承诺与 peer 清单读法同步删除。插件是终端产物，宿主按包名载入 `host.js` / `client.js`，没有 TypeScript 消费方。
+
+- 客户端的样式注入迁到 `meta.stylesheets`：构建期注册、宿主渲染前安装，客户端不再向 `document.head` 追加 `<style>`；导入内置库的忙碌态补 `ProgressBar`。两张 capability-map 配图重绘并对齐仓库的 SVG 无障碍契约。
+
 ## 0.1.16
 
 宿主基线切到 `dsh 0.2.3-alpha.2`（Node `^24.22.3 || >=26.13.1`），shared 经 catalog 抬到 `^0.2.13`。设置卡随 shared v3 视觉层更新；客户端注册空输入框 placeholder；宿主侧改用会话的活动工作目录（live cwd 优先、非法活值回落），并移除 `@deepseek-ai/dsh-working-directory` 依赖。角色库、默认配置与路由不变。

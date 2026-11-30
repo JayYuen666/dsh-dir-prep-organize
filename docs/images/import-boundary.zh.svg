@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="720" viewBox="0 0 1180 720" preserveAspectRatio="xMidYMid meet" class="dsh-ib" role="img" aria-labelledby="dsh-ib-title" aria-describedby="dsh-ib-desc" xml:lang="zh">
+  <title id="dsh-ib-title">DSH PLUGIN · 导入边界与卡外配置</title>
+  <desc id="dsh-ib-desc">导入只读三块允许区：带会话的端点额外接受会话工作目录，内置 agents 角色库始终可用，importAllowRoots 逐条登记绝对目录。路径判定先解析真实目标，相对路径、波浪号、点段、隐藏段、区外路径与符号链接逃逸都被拒绝。目录扫描顶层加一层子目录，只收 frontmatter 带 name 的 .md。卡外的部署值是 organizeTimeoutMs、maxSnippetBytes 与 readConcurrency；后两项随重启生效。</desc>
+  <defs>
+    <linearGradient id="dsh-ib-bg" x2="100%" y2="100%"><stop offset="0" stop-color="#0b1218"/><stop offset="1" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-ib-accent"><stop offset="0" stop-color="#56c2f0"/><stop offset="1" stop-color="#8a91ff"/></linearGradient>
+    <pattern id="dsh-ib-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0.5 34V0.5H34" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+    <linearGradient id="dsh-ib-tile" x2="100%" y2="100%"><stop offset="0" stop-color="#56c2f0" stop-opacity=".20"/><stop offset="1" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-ib-chip"><stop offset="0" stop-color="#56c2f0" stop-opacity=".16"/><stop offset="1" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <radialGradient id="dsh-ib-glow-cyan"><stop offset="0" stop-color="#56c2f0" stop-opacity=".22"/><stop offset="1" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-ib-glow-violet"><stop offset="0" stop-color="#8a91ff" stop-opacity=".14"/><stop offset="1" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <symbol id="dsh-ib-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h14V10"/></symbol>
+    <symbol id="dsh-ib-package" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5ZM3 8l9 5 9-5M12 13v8"/></symbol>
+    <symbol id="dsh-ib-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="dsh-ib-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8v7l-4 2v-9Z"/></symbol>
+    <symbol id="dsh-ib-shield" viewBox="0 0 24 24"><path d="M12 3 20 6v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V6ZM9 12l2 2 4-4"/></symbol>
+    <symbol id="dsh-ib-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8ZM14 2v6h6M8 13h8M8 17h5"/></symbol>
+    <symbol id="dsh-ib-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 18l4-5"/><circle cx="12" cy="18" r="1.5"/></symbol>
+    <symbol id="dsh-ib-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </defs>
+  <style type="text/css">
+    .dsh-ib text{font-family:Inter,'Segoe UI',Arial,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC','Noto Sans SC',sans-serif}
+    .dsh-ib .ib-brand{font-size:13px;font-weight:700;fill:url(#dsh-ib-accent)} .dsh-ib .ib-title{font-size:31px;font-weight:700;fill:#f2f5fb}
+    .dsh-ib .ib-sub{font-size:15px;fill:#94a0b6} .dsh-ib .ib-section{font-size:16px;font-weight:700;fill:#f2f5fb} .dsh-ib .ib-section.ib-scan-title{font-size:13.5px}
+    .dsh-ib .ib-body{font-size:12.5px;fill:#d6deec;fill-opacity:.82} .dsh-ib .ib-note{font-size:11.5px;fill:#94a0b6;fill-opacity:.85}
+    .dsh-ib .ib-label{font-size:11.5px;font-weight:700;fill:#56c2f0} .dsh-ib .ib-body.ib-rule{fill:#8a91ff;fill-opacity:1;font-weight:600}
+    .dsh-ib .ib-mono{font-family:ui-monospace,Menlo,Consolas,'DejaVu Sans Mono',monospace;font-size:12px;fill:#56c2f0} .dsh-ib .ib-mono.ib-root-key{font-size:11.5px}
+    .dsh-ib .ib-panel{fill:#fff;fill-opacity:.045;stroke:#fff;stroke-opacity:.10} .dsh-ib .ib-card{fill:#fff;fill-opacity:.03;stroke:#fff;stroke-opacity:.07}
+    .dsh-ib .ib-tile{fill:url(#dsh-ib-tile);stroke:#56c2f0;stroke-opacity:.28} .dsh-ib .ib-icon{fill:none;stroke:#56c2f0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .dsh-ib .ib-deny{fill:#8a91ff;fill-opacity:.08;stroke:#8a91ff;stroke-opacity:.28}
+  </style>
+  <g aria-hidden="true"><rect width="1180" height="720" fill="url(#dsh-ib-bg)"/><circle cx="1015" cy="0" r="330" fill="url(#dsh-ib-glow-cyan)"/><circle cx="0" cy="720" r="300" fill="url(#dsh-ib-glow-violet)"/><rect width="1180" height="720" fill="url(#dsh-ib-grid)"/><rect width="1180" height="3" fill="url(#dsh-ib-accent)"/></g>
+  <text x="56" y="46" class="ib-brand">DSH PLUGIN · 导入边界与卡外配置</text><text x="56" y="86" class="ib-title">允许区是显式信任</text>
+  <text x="56" y="119" class="ib-sub">导入只读三块地方；三个部署值不在卡上。</text>
+  <rect x="952" y="59" width="104" height="30" rx="15" fill="url(#dsh-ib-chip)" stroke="#8a91ff" stroke-opacity=".45"/><circle cx="974" cy="74" r="3.5" fill="#8a91ff"/><text x="988" y="78.5" font-size="12.5" font-weight="700" fill="#8a91ff">默认拒绝</text>
+  <rect x="1072" y="48" width="52" height="52" rx="16" class="ib-tile"/><use href="#dsh-ib-shield" xlink:href="#dsh-ib-shield" x="1086" y="62" width="24" height="24" class="ib-icon"/>
+
+  <rect x="56" y="148" width="700" height="496" rx="18" class="ib-panel"/><text x="76" y="180" class="ib-section">导入：只读三块允许区</text>
+  <g transform="translate(76 196)"><rect width="212" height="84" rx="12" class="ib-card"/><rect x="16" y="26" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-home" xlink:href="#dsh-ib-home" x="23" y="33" width="18" height="18" class="ib-icon"/><text x="60" y="35" class="ib-body" font-weight="600">会话 cwd</text><text x="60" y="57" class="ib-note">带会话的端点额外接受</text></g>
+  <g transform="translate(300 196)"><rect width="212" height="84" rx="12" class="ib-card"/><rect x="16" y="26" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-package" xlink:href="#dsh-ib-package" x="23" y="33" width="18" height="18" class="ib-icon"/><text x="60" y="35" class="ib-body" font-weight="600">内置 agents/</text><text x="60" y="57" class="ib-note">随包角色库 · 卡上可用</text></g>
+  <g transform="translate(524 196)"><rect width="212" height="84" rx="12" class="ib-card"/><rect x="16" y="26" width="32" height="32" rx="9" class="ib-tile"/><use href="#dsh-ib-folder" xlink:href="#dsh-ib-folder" x="23" y="33" width="18" height="18" class="ib-icon"/><text x="60" y="35" class="ib-mono ib-root-key">importAllowRoots</text><text x="60" y="57" class="ib-note">逐条登记的绝对目录</text></g>
+  <path d="M182 285V304M178 300L182 304L186 300 M406 285V304M402 300L406 304L410 300 M630 285V304M626 300L630 304L634 300" fill="none" stroke="#56c2f0" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="76" y="310" width="660" height="48" rx="12" fill="#8a91ff" fill-opacity=".10" stroke="#8a91ff" stroke-opacity=".36"/><use href="#dsh-ib-filter" xlink:href="#dsh-ib-filter" x="92" y="325" width="18" height="18" class="ib-icon"/>
+  <text x="120" y="339" class="ib-body ib-rule">路径判定：先解析真实目标，再要求落在允许区内</text>
+  <text x="76" y="386" class="ib-label">直接拒绝</text><rect x="76" y="398" width="660" height="60" rx="12" class="ib-deny"/>
+  <text x="92" y="422" class="ib-body">相对路径 · ~ · <tspan class="ib-mono">.</tspan> / <tspan class="ib-mono">..</tspan> · 隐藏段</text>
+  <text x="92" y="443" class="ib-body">允许区之外 · 符号链接逃逸 · 不存在的目录</text>
+  <rect x="76" y="474" width="660" height="114" rx="12" class="ib-card"/><text x="92" y="500" class="ib-section ib-scan-title">目录扫描形状</text>
+  <text x="92" y="524" class="ib-body">顶层 + 一层子目录；跳过隐藏项与越界目标。</text>
+  <text x="92" y="546" class="ib-body">只收 frontmatter 带 name 的 .md，正文提炼为模板正文。</text>
+  <text x="92" y="568" class="ib-body">更深层 / 过大 / 不可读 / 非角色 / 越界：逐类计数回执给用户。</text>
+  <path d="M76 602H736" stroke="#fff" stroke-opacity=".07"/><text x="76" y="626" class="ib-note">设置卡没有会话上下文：卡上只能用内置库与已登记目录。</text>
+
+  <rect x="784" y="148" width="340" height="496" rx="18" class="ib-panel"/><text x="804" y="180" class="ib-section">卡外的部署值</text>
+  <g transform="translate(804 196)"><rect width="300" height="108" rx="12" class="ib-card"/><use href="#dsh-ib-clock" xlink:href="#dsh-ib-clock" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="30" class="ib-mono">organizeTimeoutMs</text>
+    <text x="16" y="53" class="ib-body">120000 ms · 每次请求现读</text><text x="16" y="73" class="ib-note">客户端 fetch 再加 5000 ms 余量</text><text x="16" y="92" class="ib-note">夹到 [1, 2147483647]</text></g>
+  <g transform="translate(804 316)"><rect width="300" height="108" rx="12" class="ib-card"/><use href="#dsh-ib-file" xlink:href="#dsh-ib-file" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="30" class="ib-mono">maxSnippetBytes</text>
+    <text x="16" y="53" class="ib-body">262144 · 单文件摘要上限</text><text x="16" y="73" class="ib-note">超出整份跳过，不截断后硬读</text><text x="16" y="92" class="ib-note">随重启生效</text></g>
+  <g transform="translate(804 436)"><rect width="300" height="108" rx="12" class="ib-card"/><use href="#dsh-ib-gauge" xlink:href="#dsh-ib-gauge" x="16" y="16" width="18" height="18" class="ib-icon"/><text x="42" y="30" class="ib-mono">readConcurrency</text>
+    <text x="16" y="53" class="ib-body">8 · 并发读取关键文件</text><text x="16" y="73" class="ib-note">夹到 [1, 64]；下界 0 会无限等待</text><text x="16" y="92" class="ib-note">随重启生效</text></g>
+  <text x="804" y="567" class="ib-note">organizeTimeoutMs 下一次请求即生效；</text><text x="804" y="586" class="ib-note">另两个随重启生效。</text>
+  <path d="M804 602H1104" stroke="#fff" stroke-opacity=".07"/><text x="804" y="626" class="ib-note">改在 settings.yaml 或注册行的 config: 块。</text>
+
+  <rect x="56" y="660" width="1068" height="44" rx="14" class="ib-panel"/><rect x="68" y="671" width="3" height="22" rx="1.5" fill="url(#dsh-ib-accent)"/>
+  <use href="#dsh-ib-shield" xlink:href="#dsh-ib-shield" x="84" y="673" width="18" height="18" class="ib-icon"/><text x="110" y="687" class="ib-body">默认拒绝是策略：空允许表不额外信任任何目录；越界报错并回显解析后的路径。</text>
+</svg>

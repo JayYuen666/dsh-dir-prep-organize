@@ -1,9 +1,10 @@
-// src/client-styles.ts —— 插件注入的样式表（apply 时以 <style> 挂进 document.head）。
+// src/client-styles.ts —— 插件样式表的唯一来源。
 //
-// 为什么单独成文件：这是一份**纯数据**，与逻辑零耦合，且它是本包里体量最大的单块
+// 为什么单独成文件：这是一份纯数据，与逻辑零耦合，且它是本包里体量最大的单块
 // 非逻辑内容。混在 client-entry.ts 里既让那份文件长期顶在 eslint/max-lines
 // 的红线上（该规则 max=2000 且 skipComments/skipBlankLines 都为 false ⇒ 纯数据行照样计数），
-// 也让「改样式要翻逻辑」变得容易。apply 侧只 import CARD_STYLES 一处。
+// 也让「改样式要翻逻辑」变得容易。build-client.mjs 通过 ModuleLoader 的 meta.stylesheets
+// 把文本交给宿主 renderer 管理。
 //
 // 约束：颜色一律走宿主的设计别名（--dsw-*），自动跟随明暗主题；字号没有对应的设计别名，
 // 按「正文 / 副标题 / 卡片标题」的层次写成固定像素值，改主题不会跟着变。

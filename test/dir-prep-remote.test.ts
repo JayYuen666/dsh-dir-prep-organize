@@ -95,6 +95,11 @@ describe("设置卡读取方法（官方 Typert Remote）", () => {
       ),
       ["defaults"],
     );
+    // 带参方法的 wire 名必须与宿主形参名同字；本题只钉客户端这一半，
+    // 宿主产物那一半由 test/build-host.test.ts 的 `model(request)` 断言钉住。
+    for (const method of ["context", "model", "organize", "importTemplates"]) {
+      assert.equal(descriptorOf(method).parameters[0]?.wire, "request");
+    }
   });
 
   it("边界码器只收声明的字符串字段，且丢掉未声明字段", () => {

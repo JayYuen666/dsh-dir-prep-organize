@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" id="dsh-tp"
+     width="1180" height="720" viewBox="0 0 1180 720" overflow="hidden" xml:lang="en"
+     role="img" aria-labelledby="dsh-tp-title" aria-describedby="dsh-tp-desc"
+     font-family="Inter, system-ui, 'Segoe UI', Arial, sans-serif">
+  <title id="dsh-tp-title">DSH PLUGIN · TWO PATHS — Polish calls the model; templates never do</title>
+  <desc id="dsh-tp-desc">Both paths start from the composer dock and write back through guarded host actions.</desc>
+  <defs>
+    <linearGradient id="dsh-tp-bg" y2="100%"><stop offset="0" stop-color="#0b1218"/><stop offset="1" stop-color="#080d12"/></linearGradient>
+    <linearGradient id="dsh-tp-accent"><stop offset="0" stop-color="#56c2f0"/><stop offset="1" stop-color="#8a91ff"/></linearGradient>
+    <linearGradient id="dsh-tp-rim"><stop offset="0" stop-color="#56c2f0" stop-opacity=".55"/><stop offset=".5" stop-color="#8a91ff" stop-opacity=".55"/><stop offset="1" stop-color="#56c2f0" stop-opacity=".55"/></linearGradient>
+    <linearGradient id="dsh-tp-badge"><stop offset="0" stop-color="#56c2f0" stop-opacity=".16"/><stop offset="1" stop-color="#8a91ff" stop-opacity=".10"/></linearGradient>
+    <linearGradient id="dsh-tp-tile" y2="100%"><stop offset="0" stop-color="#56c2f0" stop-opacity=".20"/><stop offset="1" stop-color="#2a7fc0" stop-opacity=".24"/></linearGradient>
+    <linearGradient id="dsh-tp-step" x2="0%" y2="100%"><stop offset="0" stop-color="#56c2f0"/><stop offset="1" stop-color="#2a7fc0"/></linearGradient>
+    <radialGradient id="dsh-tp-cyan"><stop offset="0" stop-color="#56c2f0" stop-opacity=".22"/><stop offset="1" stop-color="#56c2f0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="dsh-tp-violet"><stop offset="0" stop-color="#8a91ff" stop-opacity=".14"/><stop offset="1" stop-color="#8a91ff" stop-opacity="0"/></radialGradient>
+    <pattern id="dsh-tp-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 .5H34M.5 0V34" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+    <path id="dsh-tp-arrow" d="M0 -.8H6V-3.8L12 0 6 3.8V.8H0Z" fill="#56c2f0" fill-opacity=".8"/>
+    <g id="dsh-tp-marks">
+      <circle cx="24" cy="24" r="12" fill="url(#dsh-tp-step)" opacity=".92"/>
+      <g fill="#56c2f0" fill-opacity=".8"><circle cx="14" cy="52" r="2.2"/><circle cx="14" cy="73" r="2.2"/><circle cx="14" cy="94" r="2.2"/></g>
+    </g>
+  </defs>
+  <style>
+    #dsh-tp .lane, #dsh-tp .soft { fill: #fff; stroke: #fff; stroke-width: 1; }
+    #dsh-tp .lane { fill-opacity: .045; stroke-opacity: .10; }
+    #dsh-tp .soft { fill-opacity: .03; stroke-opacity: .07; }
+    #dsh-tp .strong { fill: #f2f5fb; font-weight: 700; }
+    #dsh-tp .copy { fill: #d6deec; fill-opacity: .82; }
+    #dsh-tp .note { fill: #94a0b6; fill-opacity: .85; }
+    #dsh-tp .label { fill: #56c2f0; font-size: 12px; font-weight: 700; letter-spacing: 1.6px; }
+    #dsh-tp .num { fill: #0b0d12; font-size: 13.5px; font-weight: 700; text-anchor: middle; }
+  </style>
+  <rect width="1180" height="720" fill="url(#dsh-tp-bg)"/>
+  <circle cx="1014.8" cy="0" r="330" fill="url(#dsh-tp-cyan)"/><circle cx="0" cy="720" r="300" fill="url(#dsh-tp-violet)"/>
+  <rect width="1180" height="720" fill="url(#dsh-tp-grid)"/><rect width="1180" height="3" fill="url(#dsh-tp-rim)" opacity=".9"/>
+  <text x="56" y="48" font-size="12.5" font-weight="700" letter-spacing="2.4" fill="url(#dsh-tp-accent)">DSH PLUGIN · TWO PATHS</text>
+  <text x="56" y="86" font-size="31" class="strong">Polish calls the model; templates never do</text>
+  <text x="56" y="120" font-size="15" class="note">Both paths start from the composer dock and write back through guarded host actions.</text>
+  <g transform="translate(886 45)"><rect width="170" height="30" rx="15" fill="url(#dsh-tp-badge)" stroke="#56c2f0" stroke-opacity=".4"/><circle cx="17" cy="15" r="3.5" fill="#56c2f0"/><text x="29" y="19.5" fill="#56c2f0" font-size="12.5" font-weight="600">guarded write-back</text></g>
+  <g transform="translate(1072 34)"><rect width="52" height="52" rx="16" fill="url(#dsh-tp-tile)" stroke="#56c2f0" stroke-opacity=".28"/>
+    <path transform="translate(14 14)" d="M15 4l5 5L7 22l-5-5Z M14 7l3 3M9 2h2M19 12h2M2 9h2" fill="none" stroke="#56c2f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></g>
+
+  <g transform="translate(56 146)" font-size="12">
+    <rect width="1068" height="210" rx="18" class="lane"/><text x="20" y="31" class="label">POLISH PATH — calls the model</text>
+    <g transform="translate(20 46)"><rect width="188" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">1</text><text class="strong" x="44" y="29" font-size="14">Begin</text>
+      <text class="copy"><tspan x="28" y="56">writeBack.begin() ticket</tspan> <tspan x="28" y="77">inFlight ref + seq guard</tspan> <tspan x="28" y="98">empty draft refused</tspan></text></g>
+    <g transform="translate(230 46)"><rect width="188" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">2</text><text class="strong" x="44" y="29" font-size="14">Assemble</text>
+      <text class="copy"><tspan x="28" y="56">draft + dir entries</tspan> <tspan x="28" y="77">recent real turns</tspan> <tspan x="28" y="98">cwd of the live session</tspan></text></g>
+    <g transform="translate(440 46)"><rect width="188" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">3</text><text class="strong" x="44" y="29" font-size="14">Model</text>
+      <text class="copy"><tspan x="28" y="56">request-only message</tspan> <tspan x="28" y="77">system = rules + cwd</tspan> <tspan x="28" y="98">stream; stop or fail</tspan></text></g>
+    <g transform="translate(650 46)"><rect width="398" height="120" rx="12" class="soft"/><path d="M199 14V106" fill="none" stroke="#fff" stroke-opacity=".14"/>
+      <use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">4</text><text class="strong" x="44" y="29" font-size="14">Write back</text>
+      <text class="copy"><tspan x="28" y="56">recheck ticket+draftRev</tspan> <tspan x="28" y="77">phase must be plain</tspan> <tspan x="28" y="98">setDraft atomically</tspan></text>
+      <g transform="translate(210 0)"><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">5</text><text class="strong" x="44" y="29" font-size="14">Stale check</text>
+        <text class="copy"><tspan x="28" y="56">same call as write-back</tspan> <tspan x="28" y="77">changed → drop result</tspan> <tspan x="28" y="98">button flashes 4s</tspan></text></g>
+    </g>
+    <use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="213" y="106"/><use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="423" y="106"/><use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="633" y="106"/>
+    <text x="20" y="191" class="note">Timeout is organizeTimeoutMs plus a 5 s client slack; a failed or stale result never reaches the draft.</text>
+  </g>
+
+  <g transform="translate(56 370)" font-size="12">
+    <rect width="1068" height="210" rx="18" class="lane"/><text x="20" y="31" class="label">TEMPLATE PATH — no model call</text>
+    <g transform="translate(912 15)"><rect width="136" height="24" rx="12" fill="url(#dsh-tp-badge)" stroke="#4ed17e" stroke-opacity=".35"/><text x="68" y="16" text-anchor="middle" fill="#4ed17e" font-size="11.5" font-weight="600">zero model calls</text></g>
+    <g transform="translate(20 46)"><rect width="242" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">1</text><text class="strong" x="44" y="29" font-size="14">Pick</text>
+      <text class="copy"><tspan x="28" y="56">grouped dropdown</tspan> <tspan x="28" y="77">hover shows description</tspan> <tspan x="28" y="98">saved library or built-ins</tspan></text></g>
+    <g transform="translate(282 46)"><rect width="242" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">2</text><text class="strong" x="44" y="29" font-size="14">Capture</text>
+      <text class="copy"><tspan x="28" y="56">captureInsertion() span</tspan> <tspan x="28" y="77">selection + draftRev</tspan> <tspan x="28" y="98">insertion ticket</tspan></text></g>
+    <g transform="translate(544 46)"><rect width="242" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">3</text><text class="strong" x="44" y="29" font-size="14">Insert</text>
+      <text class="copy"><tspan x="28" y="56">insertText(text, span)</tspan> <tspan x="28" y="77">host validates version</tspan> <tspan x="28" y="98">invalid → refused</tspan></text></g>
+    <g transform="translate(806 46)"><rect width="242" height="120" rx="12" class="soft"/><use href="#dsh-tp-marks" xlink:href="#dsh-tp-marks"/><text class="num" x="24" y="29">4</text><text class="strong" x="44" y="29" font-size="14">Done</text>
+      <text class="copy"><tspan x="28" y="56">quotes/attachments intact</tspan> <tspan x="28" y="77">no whole-draft fallback</tspan> <tspan x="28" y="98">compose phase only</tspan></text></g>
+    <use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="266" y="106"/><use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="528" y="106"/><use href="#dsh-tp-arrow" xlink:href="#dsh-tp-arrow" x="790" y="106"/>
+    <text x="20" y="191" class="note">The insertion ticket is validated by the host input at the moment of insertion; a stale ticket is refused without replacing the draft.</text>
+  </g>
+
+  <g transform="translate(56 594)">
+    <rect width="1068" height="40" rx="12" class="soft"/><rect x="12" y="6" width="28" height="28" rx="8" fill="url(#dsh-tp-tile)" stroke="#56c2f0" stroke-opacity=".28"/>
+    <path transform="translate(18.5 12.5) scale(.625)" d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1Z M9 12l2 2 4-4" fill="none" stroke="#56c2f0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="52" y="24.5" class="copy" font-size="12.3">Shared edges: both paths end in guarded host actions — no plugin HTTP routes, no direct DOM writes.</text>
+  </g>
+  <g transform="translate(56 648)"><rect width="1068" height="48" rx="14" class="soft"/><rect x="10" y="10" width="3" height="28" rx="1.5" fill="url(#dsh-tp-accent)"/>
+    <text x="24" y="29" class="copy" font-size="13.5">No model tools, no plugin HTTP routes; the role library is vendored upstream MIT data, never hand-edited.</text></g>
+</svg>

@@ -13,9 +13,9 @@ import { definePackageConfig } from "@jayyuen66/dsh-plugin-shared/config/vitest.
 // 基线增删条目时这一份要跟着对。
 //
 // coverageInclude 刻意不收 build-*.mjs 与 scripts/gen-defaults-lib.mjs：它们有测试 import，
-// 但 100% 四项阈值守不住——实测纳入后全包降至 88%，其中 build-types.mjs 35%、
-// gen-defaults-lib.mjs 86%（未覆盖面集中在 CLI 入口与 oxfmt 子进程封装，统一处理需要给
-// 依赖注入开缝）。在阈值放宽或注入缝隙落地之前，收进来等于硬凑红灯。
+// 但 100% 四项阈值守不住——实测纳入后全包降至 88%，其中 gen-defaults-lib.mjs 86%（未覆盖面
+// 集中在 CLI 入口与 oxfmt 子进程封装，统一处理需要给依赖注入开缝）。在阈值放宽或注入缝隙
+// 落地之前，收进来等于硬凑红灯。
 const base = definePackageConfig({
   coverageInclude: ["host.ts", "src/**/*.ts"],
   coverage: {
@@ -55,7 +55,7 @@ export default defineConfig({
     ...base.resolve,
     alias: {
       ...inheritedAlias,
-      "@deepseek-ai/dsh-client-ui-primitives": path.resolve(
+      "@deepseek-ai/dsh-client-ui-primitives/client": path.resolve(
         import.meta.dirname,
         "test/primitives-stub.ts",
       ),

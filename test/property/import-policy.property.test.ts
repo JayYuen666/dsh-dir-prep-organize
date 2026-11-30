@@ -6,7 +6,8 @@ import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import fc from "fast-check";
 
-import { buildOrganizeUser, clampInt, importPathError } from "../../host.ts";
+import { clampInt } from "@jayyuen66/dsh-plugin-shared/tool";
+import { buildOrganizeUser, importPathError } from "../../host.ts";
 import {
   sanitizeAllowRoots,
   sanitizeTemplateList,

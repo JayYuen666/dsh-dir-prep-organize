@@ -4,9 +4,9 @@
 // 构建 host 产物（host.js + templates.data.mjs）：每个入口单独一次 rolldown，打成
 // 自包含单文件 ESM，落在**包根**（与源码同目录，故 `import.meta.dirname` 的语义与源码态
 // 完全一致）。
-// 编排（依赖段外部化、输出守卫、region 路径规范化、moduleIds 结构性判据）统一实现在
+// 编排（依赖段外部化、输出守卫、moduleIds 结构性判据）统一实现在
 // @jayyuen66/dsh-plugin-shared/lib/build-host，一处可改；本文件只声明本仓的产物表与
-// 生成头。本文件不产 .d.ts：类型上由 build-types.mjs 单独跑 tsc 生成到 types/。
+// 生成头。
 //
 // 本包的产物表：内置精选模板表（src/default-templates.generated.ts，生成物约 640 KB
 // 源码）是独立产物而不是打进 host.js——宿主载入插件的那一刻不该整张精选表就占住内存，
@@ -15,7 +15,10 @@
 // 自己，落进 dist/ 两者都会静默失联。
 import path from "node:path";
 import { rolldown } from "rolldown";
+import transformImports from "@rolldown/plugin-transform-imports";
+import { parseAst } from "rolldown/parseAst";
 import { buildHostEntries } from "@jayyuen66/dsh-plugin-shared/lib/build-host";
+import { toolImportTransform } from "@jayyuen66/dsh-plugin-shared/lib/build-tool-imports";
 import { invokedDirectly, writeArtifact } from "@jayyuen66/dsh-plugin-shared/lib/build-artifacts";
 
 export { singleEntryChunk } from "@jayyuen66/dsh-plugin-shared/lib/build-artifacts";
@@ -49,6 +52,14 @@ export async function buildHost() {
   const artifacts = await buildHostEntries({
     root,
     rolldown,
+    // 宿主产物开 mangle，但把 Remote 方法的形参名留在原名上：Typert 在没有 strict 定义时
+    // 按 `Function.prototype.toString` 读形参名当 wire 名，名字被压就每次调用都
+    // `gateway/arguments-invalid`，而构建与其余门禁全绿。`test/build-host.test.ts` 钉住这条。
+    minify: { compress: true, mangle: { reserved: ["request", "_request"] } },
+    // `/tool` 不内联：shared helper 先收窄 type-only，再由官方 transform 拆成
+    // internal/tool/<module> 的具名外部导入；各插件不再各自打包 shared，
+    // 同一版本时 Node 只加载一次。
+    plugins: [...toolImportTransform({ transformImports, parseAst })],
     // 显式带 .json：extensions 是**替换**默认表而非追加，宿主侧一旦出现
     // `import data from "./x.json"`，缺 .json 就是 UNRESOLVED_IMPORT。
     resolveExtensions: [".ts", ".mjs", ".js", ".json"],

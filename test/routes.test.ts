@@ -26,7 +26,7 @@ import path from "node:path";
 import { brandString } from "@deepseek-ai/dsh-brand";
 import type { FsVersion } from "@deepseek-ai/dsh-fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/lib/locale";
+import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/tool";
 import { apply, createRemotePayloads, defaultTemplatesFrom, liveModelOf } from "../host.ts";
 import type {
   Config,
@@ -75,7 +75,6 @@ function createRouteHandlers(
   organize: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
   importAgent: (req: IncomingMessage, res: ServerResponse) => Promise<void>;
 } {
-  void _csrf;
   const payloads = createRemotePayloads(deps, () => HOST_MESSAGES.zh);
   return {
     async defaults(_req, res) {

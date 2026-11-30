@@ -61,6 +61,13 @@ interface Manifest {
   readonly dependencies?: Record<string, string>;
   readonly devDependencies?: Record<string, string>;
   readonly peerDependencies?: Record<string, string>;
+  readonly dsh?: {
+    readonly client?: {
+      readonly platform?: string;
+      readonly immediately?: boolean;
+      readonly external?: readonly string[];
+    };
+  };
 }
 
 /** 一条 `files` 模式的两种形态。 */
@@ -178,33 +185,6 @@ function entryFiles(manifest: Manifest): readonly { label: string; file: string 
   return [...scalars, ...flat];
 }
 
-/** 正则元字符集合（含反斜杠本身）：逐字符判，比维护一条转义正则更直白。 */
-const BACKSLASH = String.fromCodePoint(92);
-const REGEX_SPECIAL_CHARS = new Set([
-  ".",
-  "*",
-  "+",
-  "?",
-  "^",
-  "$",
-  "{",
-  "}",
-  "(",
-  ")",
-  "|",
-  "[",
-  "]",
-  BACKSLASH,
-]);
-
-/** 正则转义：把一段字面量塞进 RegExp 之前先转义，导出名里的 `.`/`$` 才不会被当元字符。 */
-function escapeRegExp(value: string): string {
-  return value
-    .split("")
-    .map((char) => (REGEX_SPECIAL_CHARS.has(char) ? `\\${char}` : char))
-    .join("");
-}
-
 /** 发布器无条件附带的文件：不受 `files` 约束，但也不该由门禁去断言它在 `files` 里。 */
 const ALWAYS_SHIPPED = [
   "package.json",
@@ -220,9 +200,6 @@ const ALWAYS_SHIPPED = [
  * 而不能指望发布器的默认行为。agents/ 整库来自上游项目，其 MIT 声明要求随软件副本分发。
  */
 const THIRD_PARTY_NOTICES = "THIRD_PARTY_NOTICES.md";
-
-/** 声明入口（package.json 的 `types` 指向它），也是「types/ 是否产出」的存在性锚点。 */
-const DECLARATION_ENTRY = "types/host.d.ts";
 
 /**
  * 运行期才会被读到的构建产物。
@@ -392,13 +369,7 @@ describe("发布形态", () => {
   it("入口一律指向构建产物，源码目录不参与发布", async () => {
     const { manifest } = await readSurface();
     for (const target of entryFiles(manifest)) {
-      // `.d.ts` 也是产物：`build:types` 从源码 emit 出来的声明文件。把它判成源码，这道门就
-      // 变成了「禁止发类型」，而类型恰恰是这道门想守住的东西。真正要挡的是 `.ts` / `.tsx`。
-      const isDeclaration = target.file.endsWith(".d.ts");
-      expect(
-        isDeclaration || !/\.tsx?$/u.test(target.file),
-        `${target.label} 不该指源码：${target.file}`,
-      ).toBe(true);
+      expect(target.file, `${target.label} 不该指源码`).not.toMatch(/\.tsx?$/u);
     }
   });
 
@@ -408,53 +379,6 @@ describe("发布形态", () => {
       shipped.has(THIRD_PARTY_NOTICES),
       `${THIRD_PARTY_NOTICES} 必须列进 files：npm 不会自动附带它，漏了就等于没随包分发上游声明`,
     ).toBe(true);
-  });
-
-  it("声明产物覆盖全部运行时导出（types 不能停在旧源码上）", async () => {
-    // host.js 的新鲜度由 test/build-host.test.ts 逐字节门禁守着；声明产物没有等价门禁，
-    // 于是它可能悄悄停在上一次 emit 的源码上——症状是消费方拿到类型却缺导出，只有他们看得见。
-    // 这里反向比对：从源码取运行时导出名，要求声明文件里每个都出现。
-    const runtimeExports = Object.keys(await import("../host.ts")).toSorted();
-    expect(runtimeExports.length, "运行时导出不该是空的").toBeGreaterThan(0);
-    const declaration = await readFile(path.join(pkgDir, DECLARATION_ENTRY), "utf8");
-    for (const name of runtimeExports) {
-      // 不能写成 \b${name}\b：导出名本身要正则转义（名字里可能有 $），而 \b 对以 $
-      // 开头/结尾的名字不成立——那会让一条真缺失的导出现在「查得到」。改用「两侧都不是
-      // 标识符字符」的边界，标识符字符集按 JS 取 [\w$]。
-      expect(
-        new RegExp(`(?<![\\w$])${escapeRegExp(name)}(?![\\w$])`, "u").test(declaration),
-        `声明文件缺少运行时导出 ${name}：多半是 types/ 停在了旧源码上，请运行 npm run build:types`,
-      ).toBe(true);
-    }
-  });
-
-  it("声明产物不含本机绝对路径或包管理器内部路径", async () => {
-    // 声明文件现在随包发布，路径泄漏从「仓库内问题」变成「分发问题」：消费方的类型检查
-    // 会去解析一个指向别人机器的模块说明符（说明符），报出来的是一条比原始故障更难查的错。
-    // recursive readdir 把目录也一并交回；按后缀收成文件，否则下一步 readFile 撞 EISDIR。
-    const entries = await readdir(path.join(pkgDir, "types"), { recursive: true });
-    const files = entries.filter((file) => file.endsWith(".d.ts"));
-    expect(files.length, "types/ 至少该产出一个声明文件").toBeGreaterThan(0);
-    const texts = await Promise.all(
-      files.map(async (file) => ({
-        file,
-        text: await readFile(path.join(pkgDir, "types", file), "utf8"),
-      })),
-    );
-    for (const entry of texts) {
-      // 源码按 NodeNext 约定写显式 `.ts` 后缀，声明产物会原样抄下来，于是声明会指向包里根本
-      // 不存在的 `src/x.ts`（只有 `src/x.d.ts`）。build-types.mjs 把相对说明符改写成 `.js`
-      // 正是为了这个；漏跑后处理的症状就是这里红。
-      expect(
-        /from\s*["']\.{1,2}\/[^"']*\.ts["']/u.test(entry.text),
-        `types/${entry.file} 的相对说明符仍指源码 .ts，消费方解析不到`,
-      ).toBe(false);
-      for (const leak of [/(?:^|[^\w.])\/(?:Users|home)\//u, /\.pnpm[\\/]/u]) {
-        expect(leak.test(entry.text), `types/${entry.file} 泄漏了本机或包管理器内部路径`).toBe(
-          false,
-        );
-      }
-    }
   });
 
   it("publishConfig 只留可见性与源，不留入口覆盖", async () => {
@@ -473,6 +397,20 @@ describe("发布形态", () => {
       expect(shipped.has(artifact), `${artifact} 是构建产物，必须列进 files`).toBe(true);
     }
   });
+
+  it("客户端半声明为 web、不进启动预取层，且只外置 shared 供应行", async () => {
+    // immediately 只决定宿主是否在创建 Loader 条目之前预取这份 bundle（boot.ts 的
+    // prefetchImmediateTier）；它不影响装载本身，但为 true 会让首屏多取一份用不到的脚本。
+    // external 只写非基线的 shared 供应行：ui-slots / ui-primitives / ui-dockkit 由
+    // PLATFORM_MODULES 隐式提供，写进去反而会掩盖基线漂移。
+    const { manifest } = await readSurface();
+    const client = manifest.dsh?.client;
+    expect(client?.platform, "dsh.client.platform 必须是 web").toBe("web");
+    expect(client?.immediately, "immediately 一旦为 true 就会进启动预取层").toBe(false);
+    expect(client?.external, "external 只列 shared 供应行").toStrictEqual([
+      "@jayyuen66/dsh-plugin-shared/client",
+    ]);
+  });
 });
 
 describe("宿主依赖的版本形状（升级防线）", () => {
@@ -486,7 +424,7 @@ describe("宿主依赖的版本形状（升级防线）", () => {
     // ToolRuntime，拿到 `undefined`，于是 `.prepare(...)` 在**每一次**原生工具调用上抛
     // "Cannot read properties of undefined (reading 'prepare')"，整个 profile 的工具一起失效。
     // 本包的构建、类型检查与测试在此之前全部照绿，判据只能落在 manifest 面。
-    // 运行期真要用的那两枚（host.js 值导入 dsh-brand 与 schemastery）走**非 optional 的 peer**：
+    // 运行期真要用的那三枚（host.js 值导入 dsh-brand、schemastery 与 dsh-typert-protocol）走**非 optional 的 peer**：
     // 宿主在场提供，而 profile 不装 peer，所以不产生副本；只被声明产物引用的 cosmokit 是 optional
     // peer。外部化名单读 dependencies ∪ peerDependencies（build-host.mjs），因此挪进 peer 之后
     // 产物里的裸说明符一字不变——挪去 dev 才会被 rolldown 内联，那由 test/build-host.test.ts 拦。
@@ -559,53 +497,6 @@ describe("宿主依赖的版本形状（升级防线）", () => {
 });
 
 /**
- * 声明产物里的裸说明符：`from "x"` 与 `import("x")` 引号内那一段。
- * 用前后向断言而不是捕获组——本仓 tsc 的 `noPropertyAccessFromIndexSignature` 与 oxlint 的
- * `dot-notation` 对具名组的字面量键互斥（点访问报 TS4111，方括号报 dot-notation），
- * 零组则直接取 `match[0]`，两边都不烫。
- */
-const DECLARATION_SPECIFIER = /(?<=\bfrom\s*["']|\bimport\(\s*["'])[^"']+(?=["'])/gu;
-
-/**
- * 把一条说明符收成**包名**（剥掉子路径），供与 manifest 的表键比对。
- *
- * @param说明符- 声明产物里出现的一条说明符
- * @returns 包名；相对路径与 `node:` 内置返回 undefined（它们不由 manifest 决定能否解析）
- */
-function packageNameOf(specifier: string): string | undefined {
-  const segments = specifier.split("/");
-  const bare = specifier.startsWith("@") ? segments.slice(0, 2).join("/") : (segments[0] ?? "");
-  // 相对路径与 `node:` 内置不参与 manifest 比对：那两类由消费方自己的运行时决定能否解析。
-  return specifier.startsWith(".") || bare.startsWith("node:") ? undefined : bare;
-}
-
-/**
- * 扫出一棵目录里所有 `.d.ts` 引用到的包名。
- *
- * @param dir - 声明产物目录
- * @returns 被引用的包名集合
- */
-async function declarationPackages(dir: string): Promise<Set<string>> {
-  const listed = await readdir(dir, { recursive: true });
-  const texts = await Promise.all(
-    listed
-      .map((name) => name.split(path.sep).join("/"))
-      .filter((rel) => rel.endsWith(".d.ts"))
-      .map((rel) => readFile(path.join(dir, rel), "utf8")),
-  );
-  const found = new Set<string>();
-  for (const text of texts) {
-    for (const match of text.matchAll(DECLARATION_SPECIFIER)) {
-      const pkg = packageNameOf(match[0]);
-      if (pkg !== undefined) {
-        found.add(pkg);
-      }
-    }
-  }
-  return found;
-}
-
-/**
  * 参与「引用」扫描的文件后缀：源码、构建脚本、配置与测试。
  *
  * `tsx` 不在列内——本包不产 tsx，留着只会让将来任何 tsx 夹具悄悄逃过判定。
@@ -628,6 +519,8 @@ const CODE_SKIP_DIRS = new Set(["node_modules", "coverage", "_env", "dist", ".gi
  * 宁可留空也要先按实证办法（摘掉→跑 typecheck+test）试一遍。
  */
 const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
+  "@deepseek-ai/cosmokit":
+    "类型面依赖：schemastery 的 `Schema.object` 返回类型带 cosmokit 的 `Dict`，本仓把 `configSchema` 注解成该返回类型，tsc 解析这条类型时需要它；运行期不按名引用。",
   "@deepseek-ai/cordis-plugin-include":
     "dsh-config-editor 的必填 peer（settings-boot 起真 Loader 时由它 import）：本仓 autoInstallPeers 为 false，peer 不会被自动装，缺它即整个套件在 import 阶段失败。",
   "@deepseek-ai/dsh-scope":
@@ -639,7 +532,9 @@ const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
   "@deepseek-ai/dsh-error":
     "dsh-llm 的精确 peer（0.2.2-rc.2 新增）：本仓 autoInstallPeers 为 false，peer 不会被自动装，缺它即 dsh-llm 在 import 阶段报 Cannot find package '@deepseek-ai/dsh-error'。",
   "@deepseek-ai/dsh-output-retention":
-    "shared 的 lib/text 顶层 import 的包（0.1.13 起 templates.ts 引用该模块）：本仓 autoInstallPeers 为 false，shared 的 optional peer 不会被自动装；构建期解析不到它时打包器把说明符当外置留在 client.js，宿主模块表给不出（CI 的 UNRESOLVED_IMPORT 即此）。本仓代码不直接按名引用，命中只在构建期。",
+    "shared 的文本模块（`internal/tool/text`，源文件 `lib/text.ts`）顶层值导入的包：本仓 autoInstallPeers 为 false，peer 不会被自动装；本仓代码不直接按名引用，但它随 shared 文本模块进入运行期，必须在 peer 与 devDependencies 里声明，否则装载时 Cannot find package。",
+  "@deepseek-ai/dsh-fs-patch":
+    "shared 的 ./tool 单一入口在 tool-events 里值导入的包：工具侧已收敛为一条 barrel，本仓即使不直接用 apply_patch 也会随 import 装载这个模块；autoInstallPeers 为 false，peer 不会被自动装。本仓代码不直接按名引用。",
 };
 
 /**
@@ -652,6 +547,19 @@ const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
 function stripComments(text: string): string {
   const lines = text.split("\n").filter((line) => !COMMENT_LINE.test(line));
   return lines.join("\n").replaceAll(/\/\*[\s\S]*?\*\//gu, " ");
+}
+
+/**
+ * 把一条说明符收成**包名**（剥掉子路径），供与 manifest 的表键比对。
+ *
+ * @param specifier - 代码引号串里出现的一条说明符
+ * @returns 包名；相对路径与 `node:` 内置返回 undefined（它们不由 manifest 决定能否解析）
+ */
+function packageNameOf(specifier: string): string | undefined {
+  const segments = specifier.split("/");
+  const bare = specifier.startsWith("@") ? segments.slice(0, 2).join("/") : (segments[0] ?? "");
+  // 相对路径与 `node:` 内置不参与 manifest 比对：那两类由消费方自己的运行时决定能否解析。
+  return specifier.startsWith(".") || bare.startsWith("node:") ? undefined : bare;
 }
 
 /**
@@ -695,26 +603,8 @@ async function codePackages(
   return found;
 }
 
-describe("声明产物的可解析性（升级防线）", () => {
-  it("types/ 引用的每枚宿主包都落在 peer 表：否则消费方的声明入口过不了类型检查", async () => {
-    // 判据取**产物**而不是源码：type-only 导入在 host.ts 里随构建擦除，却原样留在
-    // types/host.d.ts 的裸说明符里。消费方那侧只按 manifest 装依赖，声明里没这个名字
-    // 就是 TS2307，而本仓自己的 typecheck 全照绿——dev 与 peer 两张表我们都有它。
-    // 宿主包不许进 dependencies（见上面那条门禁），所以唯一的合法写法就是 peer。
-    const { manifest } = await readSurface();
-    const referenced = await declarationPackages(path.join(pkgDir, "types"));
-    expect(
-      referenced.size,
-      "至少要扫到一枚被声明产物引用的包，否则这道门没有实际校验作用",
-    ).toBeGreaterThan(0);
-    const missing = [...referenced]
-      .filter((name) => name.startsWith(HOST_PREFIX))
-      .filter((name) => manifest.peerDependencies?.[name] === undefined)
-      .toSorted();
-    expect(missing, "这些宿主包只被声明产物引用，却没声明为 peer").toStrictEqual([]);
-  });
-
-  it("每枚宿主 devDependency 都要有引用面：代码按名引用它，或声明产物点名它", async () => {
+describe("宿主依赖的引用面（升级防线）", () => {
+  it("每枚宿主 devDependency 都要有引用面：代码按名引用它", async () => {
     // 这一条是「为填 peer 而加依赖」的防线。事故形态很具体：给集成层装真宿主时，有人把
     // `@deepseek-ai/dsh-app-boot` 的 5 枚 peer（cordis-plugin-group / cordis-plugin-include /
     // dsh-home-paths / dsh-launch-environment / dsh-system-prompt）逐一写进 devDependencies，
@@ -725,8 +615,7 @@ describe("声明产物的可解析性（升级防线）", () => {
     // 里 autoInstallPeers 是 false，前提不成立：peer 一枚都不会被自动装。伞根那次安装走的是 pnpm
     // 默认值（true），所以 dev 态 check 一直绿、而仓自己的 CI 装完就缺这几枚。例外表里那几条因此
     // 不是「为填 peer 而加」的重演，是 autoInstallPeers: false 下必须由本仓自己声明的 peer 闭包。
-    // 判据取两处并集：代码里的引号串（import 说明符 + 构建脚本的 external 名单），以及
-    // types/ 点名的裸说明符（type-only 面，见下面那条 peer 门禁的同一份读法）。
+    // 判据取代码里的引号串（import 说明符 + 构建脚本的 external 名单）。
     // 剩下的缺口是「有引用但那段引用是死代码」——那归覆盖率与 lint 管，不在本门禁的范围里。
     const { manifest } = await readSurface();
     const declared = Object.keys(manifest.devDependencies ?? {}).filter((name) =>
@@ -737,10 +626,9 @@ describe("声明产物的可解析性（升级防线）", () => {
       "至少要有一枚宿主 devDependency，否则这道门没有实际校验作用",
     ).toBeGreaterThan(0);
 
-    const cited = new Set([
-      ...(await declarationPackages(path.join(pkgDir, "types"))),
-      ...(await codePackages(pkgDir, new Set<string>(), [/publish-manifest\.test\.ts$/u])),
-    ]);
+    const cited = new Set(
+      await codePackages(pkgDir, new Set<string>(), [/publish-manifest\.test\.ts$/u]),
+    );
     const orphans = declared
       .filter((name) => !cited.has(name))
       .filter((name) => REFERENCE_EXEMPTION[name] === undefined)

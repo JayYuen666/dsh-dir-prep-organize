@@ -1,32 +1,11 @@
 # 输入框润色与模板
 
-在发送之前把输入框里的草稿润色一遍，并把精选模板插到光标处。
+![输入框工作台：拆分式润色、光标安全插入、模板库、导入、允许目录、模型与写回保护。](images/capability-map.zh.svg)
 
-## 设置卡上改的是什么
+![双泳道：润色五步调模型并受保护写回；模板四步零模型调用。](images/organize-flow.zh.svg)
 
-这张卡是两个列表编辑器，不是一堆开关。
+![角色库设置卡：模板行结构、导入角色、导入允许目录、恢复默认，以及只在保存时才写入的本地草稿。](images/templates-card.zh.svg)
 
-- **角色库** — 每行是名称、表情、分组、说明与正文，输入框的「模板」选择器读的就是这张表。把表清空不是关掉功能：插件会改用随包内置的精选集合，需要时由宿主现取，而不是把整份塞进表单描述里。
-- **允许导入的目录** — 额外允许导入角色文件的绝对目录。留空不额外放行：这张卡没有会话上下文，因此只剩随包内置的 `agents/` 角色库可导入；带会话调用的端点还接受该会话 cwd 之内的路径。这些区域之外的绝对路径仍被拒绝，而不是等着填的占位。
+![导入边界：会话 cwd、内置 agents 与登记目录三块允许区，越界拒绝，以及三个卡外部署值。](images/import-boundary.zh.svg)
 
-两者都是每次请求现读，改完下一次动作就生效，不需要重启宿主。
-
-## 卡上没有的值
-
-`organizeTimeoutMs` 虽标为即时生效，但卡上没有它的旋钮：客户端只读它来对齐自己的 fetch 超时，真正先超时的是宿主那侧。
-
-`maxSnippetBytes` 与 `readConcurrency` 是刻意留在卡外的部署假定值。写在本插件注册行的 `config:` 块，改值随重启生效。
-
-## 需要外部提供什么
-
-不需要外部 CLI、解释器或自有凭据。它用宿主的模型运行时与模型选择（会话活 Agent 的当前选择，取不到时回落默认选择）、会话存储与文件系统服务；润色跟随当前会话选定的模型，所以在输入区换模型会改变下一次润色用的是哪个。
-
-## 更完整的说明
-
-vendored 角色库、生成的默认模板表、导入扫描的层数规则都属于开发内容，写在随包 README（`README.md` / `README.zh-CN.md`）。
-
-## 反馈
-
-欢迎提 issue 和 PR：[https://github.com/JayYuen666/dsh-dir-prep-organize/issues](https://github.com/JayYuen666/dsh-dir-prep-organize/issues)。
-
-插件启动失败时，请附上 dsh 宿主版本、profile 安装形态和浏览器控制台原文。`missed the module table` 这一行尤其有用：它能直接说明 shared 客户端供应行有没有被物化。
+问题与 PR：https://github.com/JayYuen666/dsh-dir-prep-organize/issues

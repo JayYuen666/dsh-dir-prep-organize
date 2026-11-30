@@ -7,7 +7,7 @@
 // configuration-fixture.ts）：真临时 profile + 真 cordis.patch.yml + 真 ConfigEditor +
 // 真 SettingsForms，条目 id 就是本包 cordis.patch.yml 里那枚 `dir-prep-organize`。
 //
-// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.2）：
+// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.3）：
 //  · `SettingsForms` 硬注入 `configEditor` + `profileContext`：packages/settings/settings/src/index.ts；
 //    服务名 'settings' 与 `Context.settings` 合并。
 //  · 投影结果：`describe()` 只收**有 volatile 字段**的条目（volatileForm 回 undefined 即整条跳过）
@@ -38,7 +38,7 @@ import { ConfigEditor } from "@deepseek-ai/dsh-config-editor";
 import Settings from "@deepseek-ai/dsh-settings";
 import type { SettingsDescriptor } from "@deepseek-ai/dsh-settings";
 import Schema from "@deepseek-ai/schemastery";
-import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/lib/locale";
+import { LOCALE_SETTINGS_NAMESPACE } from "@jayyuen66/dsh-plugin-shared/tool";
 
 import { apply, Config, inject } from "../../host.ts";
 import type { Config as HostConfig } from "../../host.ts";
