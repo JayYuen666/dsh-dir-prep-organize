@@ -102,6 +102,7 @@ describe("schemaCoverageProblems：门禁自身的失效方式", () => {
       assert.deepEqual(problems, []);
     });
   });
+
   describe("schemaCoverageProblems：花括号只数代码里的，字面量里的不算", () => {
     // 这两条都靠「gamma 必须进 hostFields」来判：gamma 若被截掉，指向它的豁免就会报
     // 「指向了 host schema 里不存在的字段」——门禁静默缩小范围正是这么被看出来的。

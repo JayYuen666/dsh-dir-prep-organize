@@ -132,6 +132,7 @@ describe("模板清单与源码日志字面量互为镜像", () => {
     const { sites } = await allCallSites();
     for (const template of LOG_TEMPLATES) {
       const found = sites.some((site) => site.staticText === template);
+
       expect(
         found,
         `模板在源码里没有逐字对应的调用点（日志被改写/删除/换行形态变了）：${template}`,
@@ -141,17 +142,21 @@ describe("模板清单与源码日志字面量互为镜像", () => {
 
   it("源码里每个 console.* 调用点都被某条模板认领（首参必须是带前缀的字面量）", async () => {
     const { sites, nonLiteral } = await allCallSites();
+
     expect(
       nonLiteral,
       `这些调用点的首参不是带 ${PREFIX} 前缀的字面量：账本按首参静态文本比对，非字面量（或漏前缀）的日志两侧都看不见，等于不受账本约束：\n${nonLiteral.join("\n")}`,
     ).toStrictEqual([]);
+
     for (const site of sites) {
       const claimed = LOG_TEMPLATES.some((template) => template === site.staticText);
+
       expect(
         claimed,
         `${site.rel} 的 console.${site.level} 没有对应模板片段：${site.staticText}（test/log-templates.ts 漏登记）`,
       ).toBe(true);
     }
+
     expect(sites.length, "扫描范围不该是空的：源码里一条日志都没有").toBeGreaterThan(0);
   });
 });
@@ -165,6 +170,7 @@ describe("setup-logs 账本自身的归一化与查询接口", () => {
       "tail",
     );
     const records = logged();
+
     expect(records, "本条用例的日志要能取回").toHaveLength(1);
     expect(records[0]?.level).toBe("error");
     expect(records[0]?.text).toBe("[dir-prep-organize] templates settings write failed: red→ tail");
@@ -175,6 +181,7 @@ describe("setup-logs 账本自身的归一化与查询接口", () => {
     console.error(`${PREFIX} templates settings write failed: first`);
     console.warn(`${PREFIX} templates settings write failed: second`);
     const records = logged();
+
     expect(records).toHaveLength(2);
     expect(loggedText()).toBe(records.map((record) => record.text).join("\n"));
     expect(loggedText().split("\n")).toHaveLength(2);
@@ -187,6 +194,7 @@ describe("setup-logs 账本自身的归一化与查询接口", () => {
     // oxlint-disable-next-line no-console
     console.trace(`${PREFIX} templates settings write failed: via trace`);
     const levels = logged().map((record) => record.level);
+
     expect(levels).toContain("debug");
     expect(levels).toContain("trace");
   });

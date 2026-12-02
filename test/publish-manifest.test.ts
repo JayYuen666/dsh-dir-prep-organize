@@ -357,7 +357,9 @@ describe("发布形态", () => {
   it("files 覆盖全部入口目标（换个发布器也不会发出悬空入口）", async () => {
     const { manifest, shipped } = await readSurface();
     const targets = entryFiles(manifest);
+
     expect(targets.length, "入口面不该是空的").toBeGreaterThan(0);
+
     for (const target of targets) {
       expect(
         shipped.has(asRelative(target.file)),
@@ -375,6 +377,7 @@ describe("发布形态", () => {
 
   it("第三方声明随包发出（agents/ 来自上游项目，MIT 要求声明随副本分发）", async () => {
     const { shipped } = await readSurface();
+
     expect(
       shipped.has(THIRD_PARTY_NOTICES),
       `${THIRD_PARTY_NOTICES} 必须列进 files：npm 不会自动附带它，漏了就等于没随包分发上游声明`,
@@ -405,6 +408,7 @@ describe("发布形态", () => {
     // PLATFORM_MODULES 隐式提供，写进去反而会掩盖基线漂移。
     const { manifest } = await readSurface();
     const client = manifest.dsh?.client;
+
     expect(client?.platform, "dsh.client.platform 必须是 web").toBe("web");
     expect(client?.immediately, "immediately 一旦为 true 就会进启动预取层").toBe(false);
     expect(client?.external, "external 只列 shared 供应行").toStrictEqual([
@@ -432,6 +436,7 @@ describe("宿主依赖的版本形状（升级防线）", () => {
     const leaked = Object.keys(manifest.dependencies ?? {}).filter((name) =>
       name.startsWith(HOST_PREFIX),
     );
+
     expect(leaked, "这些宿主包会随消费方装进 profile，物化出第二份实例").toStrictEqual([]);
   });
 
@@ -446,13 +451,16 @@ describe("宿主依赖的版本形状（升级防线）", () => {
     const dshDeps = Object.entries(manifest.devDependencies ?? {}).filter(([name]) =>
       name.startsWith(DSH_PREFIX),
     );
+
     expect(
       dshDeps.length,
       "至少要固定一枚 dsh-* 开发依赖，否则这道检查没有实际校验作用",
     ).toBeGreaterThan(0);
+
     const ranged = dshDeps.filter(
       ([, range]) => !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.+-]+)?$/u.test(range),
     );
+
     expect(ranged, "这些 dsh-* 开发依赖没有精确钉住版本").toStrictEqual([]);
   });
 
@@ -467,19 +475,24 @@ describe("宿主依赖的版本形状（升级防线）", () => {
     // devDependencies 里的 dsh-* 才是编译期真实存在的那份类型上。
     const { manifest } = await readSurface();
     const peer = manifest.peerDependencies?.["@deepseek-ai/dsh"];
+
     expect(peer, "peer 依赖缺失：支持窗口就失去基准了").toBeDefined();
+
     // ① 全部 dsh-* 开发依赖钉同一个版本。
     const installed = Object.entries(manifest.devDependencies ?? {}).filter(([name]) =>
       name.startsWith(DSH_PREFIX),
     );
+
     expect(
       installed.length,
       "至少要固定一枚 dsh-* 开发依赖，否则这条没有实际校验作用",
     ).toBeGreaterThan(0);
     expect(new Set(installed.map(([, range]) => range)).size, "dsh-* 钉在了不同版本上").toBe(1);
+
     const pinned = installed[0]?.[1] ?? "";
     // ② 不高于 peer 下界：钉的版本比声称支持的宿主区间还高，就是「装得上、跑不了」。
     const bound = lowerBoundOf(peer ?? "");
+
     // 空串必须在这里**直接**断言，不能指望下游 atLeast 顺带报警：versionKey("") 解析成
     // [0,0,0,1]，跟任何真实版本比都是「更大」，于是看不懂的区间会被静默判为通过——
     // 而这正是这条不变式最危险的失效方向：区间写错了，门禁却报绿。
@@ -487,6 +500,7 @@ describe("宿主依赖的版本形状（升级防线）", () => {
       bound,
       `peer 区间「${peer}」的写法认不出来（本门禁只支持 >=X / ^X / 只写版本号，以及它们的 || 组合）`,
     ).not.toBe("");
+
     for (const [name] of installed) {
       expect(
         atLeast(pinned, bound),
@@ -621,6 +635,7 @@ describe("宿主依赖的引用面（升级防线）", () => {
     const declared = Object.keys(manifest.devDependencies ?? {}).filter((name) =>
       name.startsWith(HOST_PREFIX),
     );
+
     expect(
       declared.length,
       "至少要有一枚宿主 devDependency，否则这道门没有实际校验作用",
@@ -633,6 +648,7 @@ describe("宿主依赖的引用面（升级防线）", () => {
       .filter((name) => !cited.has(name))
       .filter((name) => REFERENCE_EXEMPTION[name] === undefined)
       .toSorted();
+
     expect(orphans, "这些宿主包没有引用面：删掉，或在例外表里写明依据").toStrictEqual([]);
 
     // 例外表不许长草：条目对应的包一旦重新被引用（或已被删掉），就该从表里摘走。
@@ -640,6 +656,7 @@ describe("宿主依赖的引用面（升级防线）", () => {
       .filter(([name]) => cited.has(name) || manifest.devDependencies?.[name] === undefined)
       .map(([name, reason]) => `${name}（${reason}）`)
       .toSorted();
+
     expect(stale, "这些引用面例外已经不再成立").toStrictEqual([]);
   });
 });
@@ -648,7 +665,9 @@ describe("注释与文档没有内部指涉", () => {
   it("源码与文档的注释里没有日期", async () => {
     const collected = await collectSources(pkgDir, "");
     const sources = collected.toSorted();
+
     expect(sources.length, "至少要扫到源码文件").toBeGreaterThan(0);
+
     const texts = await Promise.all(
       sources.map(async (file) => ({
         file,
@@ -724,6 +743,7 @@ describe("版本与变更记录", () => {
     if (top === undefined) {
       throw new Error("CHANGELOG.md 里没有任何版本标题");
     }
+
     expect(top, "CHANGELOG 顶部版本必须与 package.json 的 version 一致").toBe(manifest.version);
   });
 });

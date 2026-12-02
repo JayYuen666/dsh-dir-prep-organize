@@ -122,8 +122,8 @@ export interface BootOptions {
   module?: {
     name: string;
     inject: readonly string[];
-    Config: Schema<any, any>;
-    apply: (ctx: Context, config: any) => any;
+    Config: Schema<unknown, unknown>;
+    apply: (ctx: Context, config: unknown) => unknown;
   };
 }
 

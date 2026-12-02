@@ -4,6 +4,10 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。最新版本在最上。这里的偏离是刻意的：版本标题
 不写发布日期，各版发布时间以 npm registry 为准（`npm view <包名> time` 取得到）。
 
+## 0.1.18
+
+shared 经 catalog 抬到 `^0.3.3`（两份 README 的 shared 下限同步）：设置卡自有的按钮与行分隔横线改用 shared 0.3.3 的样式令牌（`--dsu-line` / `--dsu-hover` / `--dsu-text-tertiary`），与卡片其余部分同源，深浅色主题下不再各取一套宿主别名；共享样式表仍由 shared 的客户端行注册，本仓只保留自己的尺寸与排布。开发工具链 catalog 与 CI 同步到当期现量（oxfmt 0.81.0 / oxlint 1.96.0 / vite 8.4.1，pnpm 12.25.1）。测试夹具补两处组件树外的 hook 调用豁免注释。角色库、默认配置与整理行为不变。
+
 ## 0.1.17
 
 shared 经 catalog 抬到 `^0.3.1`：运行期入口收敛为 `./tool` / `./client`，本仓导入与 Remote 读取器（`parseOrThrow` / `remoteMounterOf`）迁到新入口；本地的 `clampInt`、`hasMethods`、工作目录形状守卫与 `markRemote` 副本删除，改由 shared 提供，host 构建经 `toolImportTransform` 拆分 `/tool`；client 仍按 `dsh.client.external` 外置 `/client`。宿主基线同步切到 `dsh 0.2.3-alpha.3`（devDependencies 全族精确钉 alpha.3）；客户端对 `ui-slots` / `ui-primitives` 的导入改走 `<包名>/client`（包根保留兼容，`ui-messages.ts` 的 `declare module` 同批改名）；`dsh.client.immediately` 改为 `false`，不再进启动预取层（bundle 随 Loader 条目到达）；`react` / `react-dom` 开发依赖抬到 `^19.3.1`，并以 optional peer 声明。devDependencies 补 `@deepseek-ai/dsh-fs-patch`、`@deepseek-ai/dsh-output-retention` 与 `@rolldown/plugin-transform-imports`（peer 同步）。设置卡的脏值判等改用 shared 的 `formValueEquals`（`null` / `undefined` / 缺键按同值处理）；「一键导入内置角色库」的范围收窄为顶层 + 一层子目录（两份 README 同步）。角色库、默认配置与整理行为不变。

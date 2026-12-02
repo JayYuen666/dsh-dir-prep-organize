@@ -55,7 +55,9 @@ async function collectCaseFiles(dir: string, prefix: string): Promise<string[]> 
 async function titlePrefixesInConfig(): Promise<string[]> {
   const source = await readFile(path.join(pkgDir, "oxlint.config.ts"), "utf8");
   const block = /titlePrefixes:\s*\[(?<block>[^\]]*)\]/u.exec(source);
+
   expect(block, "oxlint.config.ts 里应有 titlePrefixes 数组").not.toBeNull();
+
   const blockText = block?.groups?.["block"] ?? "";
   const names = Array.from(
     blockText.matchAll(/"(?<name>[^"]*)"/gu),
@@ -66,7 +68,9 @@ async function titlePrefixesInConfig(): Promise<string[]> {
 
 async function titlePrefixesInTitles(): Promise<Set<string>> {
   const files = await collectCaseFiles(pkgDir, "");
+
   expect(files.length, "扫描范围不该是空的：用例文件一个都没找到").toBeGreaterThan(0);
+
   const sources = await Promise.all(
     files.map(async (rel) => ({ rel, text: await readFile(path.join(pkgDir, rel), "utf8") })),
   );
@@ -88,6 +92,7 @@ describe("titlePrefixes 与用例标题互为镜像", () => {
   it("名单里没有失效条目：每一项都是某个用例标题的开头", async () => {
     const [configured, inTitles] = [await titlePrefixesInConfig(), await titlePrefixesInTitles()];
     const dead = configured.filter((name) => !inTitles.has(name));
+
     expect(
       dead,
       `名单里这些条目已无对应标题，应删除或改回实体名：${dead.join("、")}`,
@@ -97,6 +102,7 @@ describe("titlePrefixes 与用例标题互为镜像", () => {
   it("名单没有缺漏：每个大写起头的标题 run 都已登记", async () => {
     const [configured, inTitles] = [await titlePrefixesInConfig(), await titlePrefixesInTitles()];
     const missing = [...inTitles].filter((name) => !configured.includes(name));
+
     expect(
       missing,
       `这些标题前缀不在 titlePrefixes 里，oxlint 会判红；确认是术语后加进名单：${missing.join("、")}`,
@@ -106,6 +112,7 @@ describe("titlePrefixes 与用例标题互为镜像", () => {
   it("名单条目都是裸标识符（shared 基线对通配/带点/带空格的条目直接抛错）", async () => {
     const configured = await titlePrefixesInConfig();
     const illegal = configured.filter((name) => !BARE_IDENTIFIER.test(name));
+
     expect(illegal, `这些条目不是裸标识符：${illegal.join("、")}`).toStrictEqual([]);
     expect(new Set(configured).size, "名单里有重复条目").toBe(configured.length);
   });

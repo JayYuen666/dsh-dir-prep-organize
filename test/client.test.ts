@@ -802,6 +802,8 @@ function mountAll(
   );
   dockKit = {
     t: translator,
+    // 测试辅助函数在组件树外构造卡片适配 hook，调用次数与顺序由桩件固定。
+    // oxlint-disable-next-line react/rules-of-hooks -- 组件树外的测试驱动
     useCard: useCardOf(dockInjected.hooks.card),
   };
   return {
@@ -1045,6 +1047,7 @@ describe("formatContextSummary", () => {
 
 /** 英文 translator：与 tZh 同一条渲染路径，只是换字典（双语用例共用）。 */
 const tEn: Translate = (key, params) => localeText(enTable, key, params ?? {});
+
 describe("rawOrganizeTimeoutMsOf 对同源超时位的快照净化", () => {
   beforeEach(domFixtureSetup);
 
@@ -1121,6 +1124,7 @@ describe("rawOrganizeTimeoutMsOf 对同源超时位的快照净化", () => {
     }
   });
 });
+
 describe("persistError（写入回执核验，文本取自卡片字典）", () => {
   beforeEach(domFixtureSetup);
 
@@ -1157,6 +1161,7 @@ describe("persistError（写入回执核验，文本取自卡片字典）", () =
     );
   });
 });
+
 describe("formatImportSkips（计数句子取自卡片字典）", () => {
   beforeEach(domFixtureSetup);
 
@@ -1200,6 +1205,7 @@ describe("formatImportSkips（计数句子取自卡片字典）", () => {
     );
   });
 });
+
 describe("inject 声明", () => {
   beforeEach(domFixtureSetup);
 
@@ -1431,6 +1437,7 @@ async function expectWriteBackSkipped(
   await flush();
   return buttonByField(FIELD_ORGANIZE_BTN)?.title ?? "";
 }
+
 describe("OrganizeButton", () => {
   beforeEach(domFixtureSetup);
 
@@ -2254,6 +2261,8 @@ function cardPropsOf(injected: CardInject): Record<string, unknown> {
   assert.ok(isStoreView(card), "hooks.card 是 templatesStore");
   return {
     t: injected.t,
+    // 测试辅助函数在组件树外构造卡片适配 hook，调用次数与顺序由桩件固定。
+    // oxlint-disable-next-line react/rules-of-hooks -- 组件树外的测试驱动
     useCard: useCardOf(card),
     set: injected.set,
     unset: injected.unset,
@@ -2335,6 +2344,7 @@ function errText(): string {
 function hintList(): string[] {
   return Array.from(container.querySelectorAll<HTMLElement>(".dpic-hint"), (node) => textOf(node));
 }
+
 describe("TemplatesCard 状态提示", () => {
   beforeEach(domFixtureSetup);
 
@@ -2434,6 +2444,7 @@ describe("TemplatesCard 状态提示", () => {
     );
   });
 });
+
 describe("TemplatesCard 编辑与保存", () => {
   beforeEach(domFixtureSetup);
 
@@ -2666,6 +2677,7 @@ describe("TemplatesCard 编辑与保存", () => {
     assert.equal(rowValue(CLS_NAME, 0), "我的编辑", "有未保存编辑时不被外部值覆盖");
   });
 });
+
 /** 恢复默认的弹窗驱动：点按钮开弹窗 → 勾选 → 确认（sonarjs 重复字面量门禁收成常量）。 */
 const ACK_BTN_FIELD = '[data-field="risk-acknowledge"]';
 const CONFIRM_BTN_FIELD = '[data-field="risk-confirm"]';
@@ -3062,6 +3074,7 @@ describe("内置表按需下发", () => {
 });
 
 const importBody = (value: unknown): Record<string, unknown> => ({ body: value });
+
 describe("ImportPanel 角色导入", () => {
   beforeEach(domFixtureSetup);
 
@@ -3307,6 +3320,7 @@ const ROOTS_SNAPSHOT: FormSnapshot = snap({
   value: { templates: [TPL], importAllowRoots: [ROLES_DIR, LIBRARY_DIR] },
   revision: 1,
 });
+
 describe("AllowRootsPanel 导入允许目录", () => {
   beforeEach(domFixtureSetup);
 

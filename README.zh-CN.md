@@ -87,7 +87,7 @@ dsh plugin --profile web add @jayyuen66/dsh-dir-prep-organize
 
 如果你的 profile 用 pnpm `overrides` 把 `@jayyuen66/dsh-plugin-shared` 钉在某个版本，那个值必须不低于本包声明的那一版。钉得更低会装到一份缺少运行期所导入名字的产物，宿主起来时报 `N entries did not activate` 与 `does not provide an export named ...`——包装得上、永远不生效，而各仓单仓 CI 看不见这一类。
 
-bundle 顺序也会决定这件事：本包的 patch 插入 `dsh-plugin-shared` 行，并在 `dependencies` 声明 shared，所以这行加载本 bundle 自己 import 的那份。多个 bundle 插入同一个包名的行时，`dsh.profile.bundles` 里排在最前的那个决定它加载哪份；profile 自己的 `cordis.patch.yml` 里写同一包名的行则加载 profile 的那份。请让这行最终拿到的那份不低于本包声明的版本。本版起的客户端样式表（`meta.stylesheets`）与 `ProgressBar` 需要 shared `0.3.2` 或更晚；`^0.3.1` 的范围只为兼容旧插件，发布与单仓 CI 请以 `0.3.2` 作为实际下限。
+bundle 顺序也会决定这件事：本包的 patch 插入 `dsh-plugin-shared` 行，并在 `dependencies` 声明 shared，所以这行加载本 bundle 自己 import 的那份。多个 bundle 插入同一个包名的行时，`dsh.profile.bundles` 里排在最前的那个决定它加载哪份；profile 自己的 `cordis.patch.yml` 里写同一包名的行则加载 profile 的那份。请让这行最终拿到的那份不低于本包声明的版本。本版起的客户端样式表（`meta.stylesheets`）、`ProgressBar` 与保存回路的 `useInvalidFields.clear({ guard })` 需要 shared `0.3.3` 或更晚；`^0.3.1` / `^0.3.2` 的范围只为兼容旧插件，发布与单仓 CI 请以 `0.3.3` 作为实际下限。
 
 ## <img src="https://api.iconify.design/lucide/circle-check.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> 确认它真的在工作
 

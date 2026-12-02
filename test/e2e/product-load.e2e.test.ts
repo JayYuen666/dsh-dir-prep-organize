@@ -50,8 +50,8 @@ async function bootProduct(options: {
     assert.ok(hostEntry !== "", `产物缺 host.js：${String([...artifacts.keys()])}`);
     const product = (await import(pathToFileURL(hostEntry).href)) as {
       inject: readonly string[];
-      Config: Schema<any, any>;
-      apply: (ctx: Context, config: any) => any;
+      Config: Schema<unknown, unknown>;
+      apply: (ctx: Context, config: unknown) => unknown;
     };
     assert.equal(typeof product.apply, "function", "产物缺 apply 导出（构建面漂移时这里先红）");
     // 产物不导出 name：条目名由 cordis.patch.yml 给 loader（值与本仓 patch 同源）。
