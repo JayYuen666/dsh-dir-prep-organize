@@ -85,6 +85,7 @@ const PKG_DIR = path.join(import.meta.dirname, "..");
  * 同时钉住 profile 的 link 目标就是本目录，避免比到另一份残留副本。
  */
 async function profileBundleName(): Promise<string> {
+  // type-escape: JSON.parse 回 any（本仓禁 any），包清单形状读取时才有；断言后当场判 typeof name === "string"，抄一份同样的错值就会一直绿
   const own = JSON.parse(await readFile(path.join(PKG_DIR, "package.json"), "utf8")) as unknown as {
     name?: unknown;
   };
@@ -747,6 +748,7 @@ function mountAll(
   cardInject: () => Record<string, unknown>;
 } {
   const ctx = makeCtx(snapshot, translator);
+  // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
   clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
   ctx.slotFactories.get(SLOT_INPUT_RIGHT)?.();
   ctx.slotFactories.get(SLOT_INPUT_PLACEHOLDER)?.();
@@ -787,6 +789,7 @@ function mountAll(
   );
   assert.equal(dockLabels[0](), translator("dockOrganizeEntry"), "润色 label 走 dock 字典");
   assert.equal(dockLabels[1](), translator("dockTemplatesEntry"), "模板 label 走 dock 字典");
+  // type-escape: 槽 inject() 的静态返回是宽类型，设置卡注入形状只有运行期才成立；紧邻的 isStoreView 断言就是那道运行期校验，收回宽类型会让它失去判据
   const cardInjected = settingsReg.inject() as unknown as CardInject;
   assert.ok(isStoreView(cardInjected.hooks.card), "设置卡 hooks.card 是 templatesStore");
   const dockInjected = dockRegs[0]!.inject?.() as { hooks: { card: unknown } } | undefined;
@@ -904,6 +907,7 @@ async function press(target: HTMLElement | null): Promise<void> {
  *  `__reactProps$…` 是 DOM 节点上的自有属性，Element 类型上没有索引签名，
  *  故整体收窄一次（测试面专用；src 侧禁同类断言）。 */
 function reactPropsOf(node: Element): Record<string, unknown> {
+  // type-escape: __reactProps$ 是 React 19 挂在 DOM 节点上的自有属性，Element 类型没有索引签名；不整体收窄就取不到这个键，而它只在运行期存在
   const holder = node as unknown as Record<string, unknown>;
   const key = Object.keys(holder).find((name) => name.startsWith("__reactProps$"));
   assert.ok(key !== undefined, "取到 React props 键");
@@ -1226,6 +1230,7 @@ describe("inject 声明", () => {
     // 取错 id 的形状是"卡片能打开、保存却写进别的条目"，且两侧各写各的常量就会漂移，
     // 故这里把 client 取的 id 钉在本包 cordis.patch.yml 上，且只在 apply 里取一次。
     const ctx = makeCtx();
+    // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
     clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
     // 路径经 node:path 拼：happy-dom 环境把全局 `URL` 换成了它自己的实现，
     // `new URL(…, import.meta.url)` 会回 http://localhost:3000/… → readFile 报
@@ -3500,6 +3505,7 @@ describe("客户端 fetch 超时与卸载清理", () => {
     const append = vi.spyOn(document.head, "append");
     try {
       const ctx = makeCtx();
+      // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
       clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
       assert.equal(
         append.mock.calls.length,
@@ -3528,6 +3534,7 @@ describe("客户端 fetch 超时与卸载清理", () => {
     // unregister，所以工厂重跑后写入照旧可达——这条正是"别再往 disposer 里塞 dispose"的
     // 行为锁（配合上一根的抛错绊线）。
     const ctx = makeCtx();
+    // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
     clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
     const configFactory = ctx.slotFactories.get(SLOT_BUNDLE_CONFIG);
     assert.ok(configFactory, "config 槽已注入工厂");
@@ -3560,6 +3567,7 @@ describe("客户端 fetch 超时与卸载清理", () => {
 
   it("两个槽的 disposer 各自注销 occupant", () => {
     const ctx = makeCtx();
+    // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
     clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
     const dockFactory = ctx.slotFactories.get(SLOT_INPUT_RIGHT);
     const configFactory = ctx.slotFactories.get(SLOT_BUNDLE_CONFIG);
@@ -3575,6 +3583,7 @@ describe("客户端 fetch 超时与卸载清理", () => {
 
   it("config 槽 inject 的 t/set/unset/readBack 直通 locale、表单与 store", async () => {
     const ctx = makeCtx();
+    // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
     clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
     ctx.slotFactories.get(SLOT_BUNDLE_CONFIG)?.();
     const reg = ctx.registers.find((item) => item.name === SLOT_BUNDLE_CONFIG);
@@ -3634,6 +3643,7 @@ describe("设置卡双语（@deepseek-ai/dsh-client-locale 契约）", () => {
 
   it("apply 向官方 locale 一次性注册本包两语字典（同 ns，zh/en 齐）", () => {
     const ctx = makeCtx();
+    // type-escape: 用例的 MockCtx 只实现客户端真调用到的成员，装不成真实 Context；整体收窄是结构替身唯一能交进 apply 的方式，挂载后由槽位与表单行为断言钉形状
     clientApply(ctx as unknown as Parameters<typeof clientApply>[0]);
     assert.deepEqual(
       ctx.localeCalls.map((row) => row.ns),

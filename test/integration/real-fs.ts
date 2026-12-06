@@ -332,8 +332,10 @@ export class DiskFileSystem extends FileSystem {
     }
     try {
       return new TextDecoder("utf-8", { fatal: true }).decode(raw);
-    } catch {
-      throw new FsError(`cannot read "${target.displayPath}": invalid UTF-8 text`, "FS_NOT_TEXT");
+    } catch (error) {
+      throw new FsError(`cannot read "${target.displayPath}": invalid UTF-8 text`, "FS_NOT_TEXT", {
+        cause: error,
+      });
     }
   }
 

@@ -4,6 +4,43 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。最新版本在最上。这里的偏离是刻意的：版本标题
 不写发布日期，各版发布时间以 npm registry 为准（`npm view <包名> time` 取得到）。
 
+## 0.1.19
+
+### alpha.4 宿主适配
+
+本版跟随 dsh `0.2.3-alpha.4` 宿主线，运行期行为不变。
+
+### Added
+
+- **门禁入口与三枚脚本。** `scripts/gates.mjs` 调 `gatesCli()`；`package.json` 增 `check:gates`（`node scripts/gates.mjs run --all`）、`check:close`（`run --close`，另跑 tests 与 lockfile）与 `check:report`（`run --report`，只报不阻塞），`check` 链改成两段式：`check:pre`（`run --pre`，16 道只要源码的门）排在 `build` 之前，所以带类型错误、lint 违规或格式差异的树不会先被打成产物；`check:post`（`run --post`，coverage 与 assembly-smoke）排在 `test` 之后——覆盖率门读的是 `test` 写出的 `coverage/coverage-summary.json`，排在它之前会把「产物旧于源码」判成红。`check:gates`（`run --all`）保留为一次跑全 18 道门的入口。
+- **检查器表。** `typecheckChecks` 逐条 `presetTsc`（`tsconfig.json` / `tsconfig.client.json` / `src/tsconfig.json` / `tsconfig.build-scripts.json`）；`lintChecks` 为 `presetOxlint()` + `presetMarkdownlint(markdownlintConfigPath(), { exclude: ["agents/"] })` + `presetSvglint()`；`formatChecks` 为 `presetOxfmt()`，并把 `src/default-templates.generated.ts` 与 `src/group-labels.generated.ts` 显式排除。
+- **两条 vendored 豁免。** `fixtures` 登记 `agents/security/security-senior-secops.md`——上游规则目录整份在枚举危险样例（连接串、私钥方块），那是规则清单不是本仓源码；`unchecked` 除五份通用条目外另登记 `.prettierignore` 与整棵 `agents/`（逐文件写 `checkedBy` 与 `reason`，前者由各仓 `fmt:check` 消费、后者由根 `vendored:check` 与上游逐字节比对）。
+- **`.gates/baseline.json` 入库，装配证据改为运行时生成。** 前者是 13 道门的棘轮基线（`lint` 不落条目，四道报告门只报不阻塞；本仓逐门为 0）。装配冒烟的证据（真实宿主启动、探针 HTTP 200 且 JSON `ok` 为真、子进程存活）现在由 `node scripts/gates.mjs record --live` 现场取证写进 `.gates/assembly.json`，该路径已进 `.gitignore`、不再入库——证据证明的是「这台机器上的这一次」，提交进来只会让别人继承一份与自己产物无关的读数。CI 不跑这一段：它跑的是 `check:ci`（`check` 去掉末尾 `check:post`），装配证据由本机 `record --live` 现取现写。
+- **`devDependencies` 增 `markdownlint-cli2` 与 `svglint`**（走根 catalog）。
+
+### Changed
+
+- **发布 workflow 与 CI 同口径。** `publish.yml` 的验证步从完整 `check` 改为 `check:ci` + `node scripts/gates.mjs run --only coverage`：干净检出没有 `.gates/assembly.json`，完整 `check` 会在 assembly-smoke 判「无证据」而挡住发布；覆盖率仍由 coverage 门在打包前把关。
+- **Node.js 下限统一为 `>=24.22.3`。** `engines.node` 从 `^24.22.3 || >=26.13.1` 改为 `>=24.22.3`，两份 README 与生成物口径同步；宿主自身仍按自己的 `engines.node` 决定能否启动。
+- **Markdown 首次进 lint 面，存量 1 条清零。** `THIRD_PARTY_NOTICES.md` 那条 MD040（围栏代码块没写字形）就地补上语言标记，`markdownlint-cli2` 与 oxlint、svglint 并列在 `lint` 门里。
+- **类型逃逸逐处写理由。** 26 处 `as unknown as` 在同一行注释里补 `type-escape: <理由>`；`type-escapes` 门四类各自计数、各自只降不升，缺理由即红。
+- **静默吞异常的豁免显式化。** 9 处 catch 补 `gates-allow: <理由>`，写明为什么这里不处置异常；被免掉的命中仍进 `facts`，不再无声放过。
+- **用例体内的自报跳过全部改到配置层。** 三处 `skipIf` 从用例里消失：chmod 000 造不出来的目录用例搬到 `test/platform/posix/filesystem-permissions.test.ts`，路径字形用例搬到 `test/platform/posix-platform/import-path-posix.test.ts`，分别由 `vitest.config.ts` 的 `POSIX_PERMISSION_SUITE`（非 win32 且非 root）与 `POSIX_PLATFORM_SUITE`（只看平台，root 也跑）决定整份文件收不收集。报告里的 `skipped` 因此恒为 0。
+- **格式门的排除面显式重复一遍。** 两份 `src/*.generated.ts` 由 `scripts/gen-defaults.mjs` 产出、磁盘形态由 `test/gen-defaults.test.ts` 字节锁实证，`.prettierignore` 已把它们挡在格式门外；但引擎按「喂进去的个数 == 工具自报扫描数」交叉验证，不在 `presetOxfmt` 里再写一遍就会把少扫判成无证据。
+- **集成台架迁移到 alpha.4 的会话构造。** `SessionStore` 改为从 `@deepseek-ai/dsh-session-store` 值导入；原先的 `ctx.sessions.create(...)` 改为 `@deepseek-ai/dsh-agent-loop-testkit` 的 `createLiveSession` + `MemorySessionDataService`，`HostStack.session` 返回 `Promise<Session>`，两个调用点改为 `await`。
+- **补齐台架依赖与文档窗口。** devDependencies 增加 `dsh-session-store`、`dsh-agent-loop-testkit`、`dsh-session-data`、`dsh-session-persistence`、`dsh-session-projection`；`engines.dsh`、peer 与开发钉版统一到 `0.2.3-alpha.4`，两份 README 同步。
+
+#### Tests
+
+- `typecheck` 与集成台架测试通过；`host.js` / `client.js` 与版本号同步。
+
+本轮接入统一的仓库门禁体系。新增 `scripts/gates.mjs` 作为仓内唯一入口，类型检查、lint、格式、依赖环、密钥、静默跳过、静默吞异常、覆盖率、运行期 DDL、相对引用越界、I/O 容错、类型逃逸与装配冒烟统一交给 `@jayyuen66/dsh-plugin-shared/tool/gates` 的引擎，本仓只声明检查器表、豁免面与白名单。
+
+### Docs
+
+- **README 精简。** 删除与设置卡重复的字段清单、内部装配细节与重复的 shared 下限段落；目录（TOC）退役，章节按「它做什么 → 安装 → 验证 → 不提供什么 → 用法/边界 → 设置 → 数据与隐私 → 已知边界 → 开发」收敛。
+- **安装段去重。** 删除 ESM 具名导出、`dependencies` 契约与 peer 清单的重复叙述，只保留发布下限、宿主窗口、随包文件与 `agents/` 来源。
+
 ## 0.1.18
 
 shared 经 catalog 抬到 `^0.3.3`（两份 README 的 shared 下限同步）：设置卡自有的按钮与行分隔横线改用 shared 0.3.3 的样式令牌（`--dsu-line` / `--dsu-hover` / `--dsu-text-tertiary`），与卡片其余部分同源，深浅色主题下不再各取一套宿主别名；共享样式表仍由 shared 的客户端行注册，本仓只保留自己的尺寸与排布。开发工具链 catalog 与 CI 同步到当期现量（oxfmt 0.81.0 / oxlint 1.96.0 / vite 8.4.1，pnpm 12.25.1）。测试夹具补两处组件树外的 hook 调用豁免注释。角色库、默认配置与整理行为不变。

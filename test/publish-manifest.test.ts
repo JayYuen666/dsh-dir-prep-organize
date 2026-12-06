@@ -216,6 +216,7 @@ const RUNTIME_ARTIFACTS = ["host.js", "client.js", "templates.data.mjs"];
  * @returns manifest 本体与 `files` 展开后的集合（含发布器无条件附带的件）
  */
 async function readSurfaceOnce(): Promise<{ manifest: Manifest; shipped: Set<string> }> {
+  // type-escape: JSON.parse 回 any（本仓禁 any），package.json 是磁盘上的运行期数据；断言成 Manifest 后每条字段仍由下面的断言独立核对，抄一份清单会与真实 manifest 漂移
   const manifest = JSON.parse(
     await readFile(path.join(pkgDir, "package.json"), "utf8"),
   ) as unknown as Manifest;
@@ -532,6 +533,11 @@ const CODE_SKIP_DIRS = new Set(["node_modules", "coverage", "_env", "dist", ".gi
  * 每条都必须是**可复查的事实**，不是习惯。加一条就等于承认这道门在这一处不成立，所以
  * 宁可留空也要先按实证办法（摘掉→跑 typecheck+test）试一遍。
  */
+const TESTKIT_PEER =
+  "agent-loop-testkit 的必填 peer（testkit 顶层 import）：本仓 autoInstallPeers 为 false，peer 不会被自动装；e2e / roundtrip 装载 testkit 时缺它即 Cannot find package。";
+const TESTKIT_DEP_PEER =
+  "agent-loop-testkit 依赖链（dsh-agent / dsh-tools / tool-registry-ptc）的必填 peer：autoInstallPeers 为 false 时不会被自动装，装载 testkit 依赖链时需要它；本仓代码不直接按名引用。";
+
 const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
   "@deepseek-ai/cosmokit":
     "类型面依赖：schemastery 的 `Schema.object` 返回类型带 cosmokit 的 `Dict`，本仓把 `configSchema` 注解成该返回类型，tsc 解析这条类型时需要它；运行期不按名引用。",
@@ -549,6 +555,20 @@ const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
     "shared 的文本模块（`internal/tool/text`，源文件 `lib/text.ts`）顶层值导入的包：本仓 autoInstallPeers 为 false，peer 不会被自动装；本仓代码不直接按名引用，但它随 shared 文本模块进入运行期，必须在 peer 与 devDependencies 里声明，否则装载时 Cannot find package。",
   "@deepseek-ai/dsh-fs-patch":
     "shared 的 ./tool 单一入口在 tool-events 里值导入的包：工具侧已收敛为一条 barrel，本仓即使不直接用 apply_patch 也会随 import 装载这个模块；autoInstallPeers 为 false，peer 不会被自动装。本仓代码不直接按名引用。",
+  "@deepseek-ai/dsh-fs-local": TESTKIT_PEER,
+  "@deepseek-ai/dsh-agent": TESTKIT_PEER,
+  "@deepseek-ai/dsh-agent-loop": TESTKIT_PEER,
+  "@deepseek-ai/dsh-session-data": TESTKIT_PEER,
+  "@deepseek-ai/dsh-session-persistence": TESTKIT_PEER,
+  "@deepseek-ai/dsh-session-projection": TESTKIT_PEER,
+  "@deepseek-ai/dsh-system-prompt": TESTKIT_PEER,
+  "@deepseek-ai/dsh-tools": TESTKIT_PEER,
+  "@deepseek-ai/dsh-working-directory": TESTKIT_PEER,
+  "@deepseek-ai/dsh-ptc-runtime": TESTKIT_DEP_PEER,
+  "@deepseek-ai/dsh-sandbox-policy": TESTKIT_DEP_PEER,
+  "@deepseek-ai/dsh-user-approval": TESTKIT_DEP_PEER,
+  "@deepseek-ai/dsh-util-values": TESTKIT_DEP_PEER,
+  "@deepseek-ai/dsh-timeout": TESTKIT_DEP_PEER,
 };
 
 /**

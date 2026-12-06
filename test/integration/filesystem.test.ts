@@ -23,7 +23,7 @@
 //    "contains" | "stat">`（host.ts），`collectDirContext` 的形参只取其中不带 `stat` 的几位。
 import { afterEach, beforeEach, describe, it } from "vitest";
 import { strict as assert } from "node:assert";
-import { chmod, mkdtemp, mkdir, rm, symlink, truncate, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rm, symlink, truncate, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
@@ -677,76 +677,3 @@ describe("单文件导入的字节上限", () => {
     assert.equal(result.skipped.tooLarge, 0);
   });
 });
-
-// ── 一个读不动的子目录不得让整次导入归零（修复前实测为红：0 条）────────────────
-//
-// mapBounded 内部是 Promise.all，worker 一抛就整批 reject，把同批已读完的结果一起丢掉，
-// 上层 catch 再把整次导入变成「导入失败」。文件级读取早有降级（unreadable 计数），
-// 目录枚举却漏了；mapBounded 自己的注释也写着「worker 自己负责错误降级（不抛）」。
-/** 造一个 chmod 000 的子目录（POSIX 专属：Windows 上 chmod 等价于只读，列不出来造不出）。 */
-async function lockDir(dir: string): Promise<void> {
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, "deep.md"), roleFile("锁内角色", "正文"), "utf8");
-  await chmod(dir, 0o000);
-}
-
-/** 把一个目录的权限改回去（用例收尾要复原，否则临时树删不掉）。 */
-async function unlockDir(dir: string): Promise<void> {
-  await chmod(dir, 0o755);
-}
-
-// chmod 000 是 POSIX 语义：Windows 上 chmod 等价于只读，列不出来这件事根本造不出来；
-// root（含容器里默认 uid 0 的 CI）也绕过 000，此时目录照样可读、断言会以「unreadable 应为 1」
-// 的形式误报——所以两者都按平台/身份显式跳过，而不是在用例体内猜。
-// 整族按平台跳过（而不是在用例体内分支），这样「这两条在 Windows 上没跑」在报告里
-// 是显式的，而不是两条用例悄悄变绿。
-// 用官方的 describe.skipIf 而不是 `const posixOnly = cond ? describe.skip : describe`：
-// 后者对 linter 是「调用一个来路不明的标识符」，静态分析跟不出它是 describe，
-// 于是 vitest/consistent-test-it 与 vitest/require-hook 两条都会误报（前者无从
-// 判定该用 it 还是 test，后者把它当成 describe 体里的 setup 调用）。skipIf 是
-// describe 上的具名成员，两条规则都认得，不需要任何豁免。
-describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)(
-  "目录枚举逐个降级：一个坏子目录不牵连其余条目",
-  () => {
-    it("读不动的子目录 → 只自己计 unreadable，同层好文件照常导入", async () => {
-      const { fs, root } = tree();
-      const roles = path.join(root, "roles");
-      const locked = path.join(roles, "locked");
-      await mkdir(roles, { recursive: true });
-      await disk(path.join(roles, "ok.md"), roleFile("好角色", "正文"));
-      await lockDir(locked);
-      try {
-        const result = await collectAgentTemplates(fs, "roles", root, MESSAGES, {
-          allowRoots: [root],
-          limits: { maxSnippetBytes: 65_536, readConcurrency: 4 },
-        });
-        assert.deepEqual(names(result.entries), ["好角色"], "一个锁住的子目录不该让整次导入归零");
-        assert.equal(result.error, undefined);
-        assert.equal(result.skipped.unreadable, 1, "列不出来的目录要计入 unreadable");
-      } finally {
-        await unlockDir(locked);
-      }
-    });
-
-    it("第三层目录读不动 → 同样只自己降级（清点层曾让整次导入失败）", async () => {
-      const { fs, root } = tree();
-      const roles = path.join(root, "roles");
-      const sub = path.join(roles, "sub");
-      const locked = path.join(sub, "locked");
-      await mkdir(sub, { recursive: true });
-      await disk(path.join(roles, "ok.md"), roleFile("好角色", "正文"));
-      await lockDir(locked);
-      try {
-        const result = await collectAgentTemplates(fs, "roles", root, MESSAGES, {
-          allowRoots: [root],
-          limits: { maxSnippetBytes: 65_536, readConcurrency: 4 },
-        });
-        assert.deepEqual(names(result.entries), ["好角色"], "第三层读不动不该让整次导入归零");
-        assert.equal(result.error, undefined);
-        assert.ok(result.skipped.unreadable >= 1, "列不出来的深层目录要计入 unreadable");
-      } finally {
-        await unlockDir(locked);
-      }
-    });
-  },
-);

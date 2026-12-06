@@ -85,7 +85,7 @@ async function boot(replies: readonly string[], files: Record<string, string>): 
     await rm(project, { recursive: true, force: true });
     throw error;
   }
-  mounted.host.session("s1", project);
+  await mounted.host.session("s1", project);
   const rig: Rig = { host: mounted.host, project, productDir: mounted.productDir };
   rigs.push(rig);
   return rig;

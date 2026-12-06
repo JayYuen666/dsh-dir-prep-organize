@@ -352,6 +352,7 @@ export async function loadBuiltinTemplates(
                   : t("builtinBadPayload"),
             };
     } catch (error) {
+      // gates-allow: 读失败要落成卡片状态，不向渲染线程上抛
       settled = { phase: "error", list: [], error: errorText(error) };
     } finally {
       if (builtinGeneration === generation) {
@@ -1209,13 +1210,11 @@ interface TemplatesCardProps {
 }
 
 function newTemplateId(): string {
-  let id: string;
   try {
-    id = `tpl-${crypto.randomUUID()}`;
+    return `tpl-${crypto.randomUUID()}`;
   } catch {
-    id = `tpl-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
+    return `tpl-${Date.now().toString(36)}-${Math.floor(Math.random() * 1e9).toString(36)}`;
   }
-  return id;
 }
 
 type TemplateRowFields = Pick<TemplateEntry, "name" | "emoji" | "group" | "description" | "text">;
@@ -1452,6 +1451,7 @@ function ImportPanel(props: {
           : t("importFromDone", { path: target, count, skips: skipNote }),
       );
     } catch (error) {
+      // gates-allow: 导入失败落到表单错误行，由用户重试
       setImportError(errorText(error));
     } finally {
       setImportBusy(false);
@@ -1865,6 +1865,7 @@ function createPersistActions(args: PersistActionsArgs): PersistActions {
       setDraft((prev) => (prev === draft ? next : prev));
       setRootsDraft((prev) => (prev === rootsDraft ? nextRoots : prev));
     } catch (error) {
+      // gates-allow: 保存失败已 reportError 呈现，表单保持可编辑
       setBusy(false);
       reportError(error);
     }
@@ -1894,6 +1895,7 @@ function createPersistActions(args: PersistActionsArgs): PersistActions {
         setDraftFor(builtin.list);
         setRootsDraft(allowRoots);
       } catch (error) {
+        // gates-allow: 重置失败已 reportError 呈现，按钮恢复可用
         reportError(error);
       } finally {
         setBusy(false);

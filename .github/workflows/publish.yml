@@ -176,7 +176,10 @@ jobs:
           printf 'use_static=%s\n' "$USE_STATIC" >> "$GITHUB_OUTPUT"
           printf 'pkg_name=%s\npkg_version=%s\n' "$pkg_name" "$pkg_version" >> "$GITHUB_OUTPUT"
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run check
+      # 干净检出没有 .gates/assembly.json：装配冒烟只能在本机 record --live 取证，所以发布前跑
+      # CI 形状；覆盖率判据不依赖宿主，紧跟一条 --only coverage 单独把关。
+      - run: pnpm run check:ci
+      - run: node scripts/gates.mjs run --only coverage
       # prepack 会重建 host.js / client.js / types/；打包只在本 job 做一次，发布 job 拿到的
       # 就是这份字节，它自己不再跑任何仓库或依赖的代码。
       - name: 打包发布物

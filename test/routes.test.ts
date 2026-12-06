@@ -54,6 +54,7 @@ function respondJson(res: ServerResponse, status: number, body: unknown): void {
 }
 
 function requestBodyOf(req: IncomingMessage): unknown {
+  // type-escape: IncomingMessage 上没有 testBody，这是本文件给假请求挂的夹具字段；不整体收窄就读不到它，而生产类型不该为一个测试字段放宽
   const raw = (req as unknown as { testBody?: string }).testBody;
   if (raw === undefined) {
     return {};
@@ -153,6 +154,7 @@ function makeReq(partial: {
       };
     },
   };
+  // type-escape: 手搓的请求替身只实现被测代码用到的那几个成员，装不成真实 IncomingMessage；整体收窄后由行为断言钉形状，逐成员补齐只会把测试变成接口镜像
   return Object.assign(raw as unknown as IncomingMessage, {
     testBody: partial.body,
     emit(event: string): void {
@@ -201,6 +203,7 @@ function makeRes(): { res: ServerResponse; out: FakeResponse } {
       return raw;
     },
   };
+  // type-escape: 手搓的响应替身只实现 writeHead/end 等被调用面，与真实 ServerResponse 相差上百成员；不整体收窄就交不进被测函数，判据看的是写出的状态码与正文
   return { res: raw as unknown as ServerResponse, out };
 }
 
@@ -597,6 +600,7 @@ function captureWarnings(method: "warn" | "error", fn: () => void): string[] {
 /** 把 ctx 替身交给 host.apply（host 的 Context 有上百成员，结构替身只能整体收窄）。
  *  第二参数是 cordis 交进来的 volatile 引用替身（0.1.7 起 apply 收两参）。 */
 function applyTo(env: Harness): void {
+  // type-escape: 宿主 Context 有上百成员，harness 只造被用到的那几个；整体收窄是结构替身唯一可行的交付方式，apply 之后的路由与效应断言才是真判据
   apply(ctxOf(env) as unknown as Parameters<typeof apply>[0], configOf(env.configValue));
   // 先钉住「生产侧不注册 HTTP 路由」再挂适配器：以前 apply 之后无条件挂 5 条假路由，
   // 于是「路由已注册」是测试自己写进去的，host.ts 哪天不注册也照绿（见 #204）。
@@ -1343,6 +1347,7 @@ describe("apply 装配（服务形状守卫 + 注册/注销）", () => {
       attach(ctx);
     };
     apply(
+      // type-escape: 这条要的正是「ctx 没有 get 面」的替身，真实 Context 类型上 get 必然存在；不越声明就造不出缺服务分支，而该分支就是本条的被测对象
       ctx as unknown as Parameters<typeof apply>[0],
       configOf({ templates: undefined, importAllowRoots: [] }),
     );
@@ -1363,6 +1368,7 @@ describe("apply 装配（服务形状守卫 + 注册/注销）", () => {
     // 第二次直接调 apply（不经 applyTo）：后者自带「生产侧不注册路由」的断言与前一次
     // 挂的适配器冲突，而本条要看的正是 apply 本身有没有第二次注册。
     const warns = captureWarnings("warn", () => {
+      // type-escape: 宿主 Context 有上百成员，harness 只造被用到的那几个；整体收窄是结构替身唯一可行的交付方式，apply 之后的路由与效应断言才是真判据
       apply(ctxOf(env) as unknown as Parameters<typeof apply>[0], configOf(env.configValue));
     });
     assert.equal(warns.length, 1, "让路时大声说明一次");

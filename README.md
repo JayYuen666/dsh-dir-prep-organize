@@ -11,8 +11,8 @@
   <a href="https://www.npmjs.com/package/@jayyuen66/dsh-dir-prep-organize"><img src="https://img.shields.io/npm/d18m/@jayyuen66/dsh-dir-prep-organize?style=flat-square" alt="npm downloads (18 months)" /></a>
   <a href="https://github.com/JayYuen666/dsh-dir-prep-organize/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/JayYuen666/dsh-dir-prep-organize/ci.yml?branch=main&style=flat-square&label=ci" alt="ci" /></a>
   <img src="https://img.shields.io/badge/license-MIT-4c1?style=flat-square" alt="MIT" />
-  <img src="https://img.shields.io/badge/node-%5E24.22.3%7C%7C%3E%3D26.13.1-4c1?style=flat-square&logo=nodedotjs&logoColor=white" alt="node" />
-  <img src="https://img.shields.io/badge/dsh-%5E0.2.3--alpha.3-658EFF?style=flat-square" alt="dsh" />
+  <img src="https://img.shields.io/badge/node-%3E%3D24.22.3-4c1?style=flat-square&logo=nodedotjs&logoColor=white" alt="node" />
+  <img src="https://img.shields.io/badge/dsh-%5E0.2.3--alpha.4-658EFF?style=flat-square" alt="dsh" />
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by_dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh" /></a>
 </p>
 
@@ -28,26 +28,6 @@
 </p>
 
 **A [dsh](https://github.com/deepseek-ai/deepseek-harness) plugin: a split "Polish" button that hands your draft, the top level of the session directory and the recent real turns to the model selected for that conversation (falling back to the host default) for a rewrite, plus a "Template" dropdown of role templates. Zero model tools, zero HTTP routes of its own.**
-
-## <img src="https://api.iconify.design/lucide/file-text.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Contents
-
-- [ Contents](#-contents)
-- [ What it does](#-what-it-does)
-- [ Install](#-install)
-  - [ Shared version floor](#-shared-version-floor)
-- [ Verify it is live](#-verify-it-is-live)
-- [ What it does not provide](#-what-it-does-not-provide)
-- [ Enabling it in dsh](#-enabling-it-in-dsh)
-- [ The polish call](#-the-polish-call)
-- [ Templates](#-templates)
-- [ Settings](#-settings)
-- [ Public interface](#-public-interface)
-- [ Data and privacy](#-data-and-privacy)
-- [ Known boundaries](#-known-boundaries)
-- [ FAQ](#-faq)
-- [ Development](#-development)
-- [ Feedback](#feedback)
-- [ License](#-license)
 
 ## <img src="https://api.iconify.design/lucide/shield.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> What it does
 
@@ -73,21 +53,16 @@ dsh plugin --profile web add @jayyuen66/dsh-dir-prep-organize
 Remove with `dsh plugin --profile web remove @jayyuen66/dsh-dir-prep-organize`. The package is on the public npm registry, so installation needs no credentials and no scoped-registry line.
 
 - The bundle patch inserts `- id: dsh-plugin-shared` (`@jayyuen66/dsh-plugin-shared`). **Keep that component enabled**: disabling it removes the settings card's shared component supply, and the next page load fails with `missed the module table`.
-
-- **Requires Node.js `^24.22.3 || >=26.13.1`.** This is an ESM-only package. Use the **named** exports (`import { apply } from "@jayyuen66/dsh-dir-prep-organize"`); there is **no default export**, so `import pkg from …` fails with `does not provide an export named 'default'`. `engines.node` follows the host floor; the installer rejects a Node the host cannot run on.
-- **Requires host `dsh` on the `0.2.3-alpha.3` host line or later.** The requirement the host actually reads is `engines.dsh` (`^0.2.3-alpha.3`), and it **decides alone**: `evaluatePluginCompatibility` returns on the `engines.dsh` branch before it ever looks at `peerDependencies`. Derived per host version from the loading gate's own predicate (`app-boot`'s `satisfies`, with `includePrerelease: true`): `0.2.3-alpha.3`, later releases below `0.3.0` and prereleases on the `0.2.3` tuple pass; `0.2.2` and earlier and `0.3.0` or later are refused; prereleases of later `0.2.x` tuples such as `0.2.4-rc.1` pass as well. A refused host needs the explicit risk grant `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`. The support window rolls: this package is verified against every released host version inside the window at publish time and re-verified once the window moves, so the version number in this bullet is not a standing promise.
-- **The `@deepseek-ai/dsh-*` development pins are at `0.2.3-alpha.3`** - the host line this package is built and tested against. `engines.dsh` and the optional peer ranges carry the separately checked support window (`^0.2.3-alpha.3`); the pin is a fact about which host version it was *compiled* against, not a restatement of that window. Mixing the two is why the publish gate checks them separately.
-- **No `@deepseek-ai/*` under `dependencies`, by contract** (`test/publish-manifest.test.ts` enforces it). Consumer profiles install with `nodeLinker: hoisted` and `autoInstallPeers: false`, so a host package under `dependencies` is materialized as a **real directory** next to the copy the running host already loaded. `@deepseek-ai/dsh-tools` once keyed its tool-runtime scheduler with a plain `Symbol` on the `0.2.2` host line (removed in `0.2.3`) (not `Symbol.for`), so symbol identity is per module instance: the host reads the scheduler off the profile copy, gets `undefined`, and **every native tool call throws** - while this package's build, typecheck and coverage gates stay green right up to that moment.
-- **The three host packages `host.js` imports as values are required peers**: `@deepseek-ai/schemastery` (the host's fork - only it resolves the `.volatile()` fields), `@deepseek-ai/dsh-brand` and `@deepseek-ai/dsh-typert-protocol` (the Remote service base). `build-host.mjs` externalizes `dependencies` **and** `peerDependencies`, so the bare specifiers stay in the artifact; a devDependencies-only entry would let the bundler inline the official function body. `test/build-host.test.ts` pins both "specifier present" and "function body absent".
-- **What ships**: `host.js`, `client.js`, `templates.data.mjs`, `cordis.patch.yml`, `agents/`, `locale/`, `docs/` and `THIRD_PARTY_NOTICES.md`. `package.json`, `README*` and `LICENSE` are attached unconditionally by the registry client.
-- **The built-in table ships as its own artifact and is loaded on first use**, not at plugin load. It used to be bundled into `host.js`, so every user paid for the templates in memory even without opening the dropdown.
-- **`agents/` is not authored here**: it comes from [`agency-agents-zh`](https://github.com/jnMetaCode/agency-agents-zh) (MIT). The copyright and licence notice ship in `THIRD_PARTY_NOTICES.md`, because MIT requires it in every distributed copy. Do not hand-edit files under `agents/`.
+- **Requires Node.js `>=24.22.3`.** `engines.node` is this package's uniform floor; the host's own range still governs whether the host starts.
+- **Requires host `dsh` on the `0.2.3-alpha.4` host line or later.** The host reads `engines.dsh` (`^0.2.3-alpha.4`) and **decides alone**, prereleases included; a refused host needs the explicit risk grant `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`. The support window rolls: this package is verified against every released host version inside the window at publish time and re-verified once the window moves, so the version number in this bullet is not a standing promise.
+- **What ships**: `host.js`, `client.js`, `templates.data.mjs`, `cordis.patch.yml`, `agents/`, `locale/` and `docs/`; the built-in template table is a separate artifact loaded on first use.
+- **`agents/` is not authored here**: it comes from [`agency-agents-zh`](https://github.com/jnMetaCode/agency-agents-zh) (MIT); the notice ships in `THIRD_PARTY_NOTICES.md`. Do not hand-edit files under `agents/`.
 
 ### <img src="https://api.iconify.design/lucide/arrow-down-to-line.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Shared version floor
 
 If your profile pins `@jayyuen66/dsh-plugin-shared` with a pnpm `overrides` entry, that pin must be at least the version this package declares. A lower pin installs a copy without the names imported at runtime, and the host then reports `N entries did not activate` together with `does not provide an export named ...` at boot - the package installs fine and never loads, and no per-repository CI run can see it.
 
-Bundle order matters too: this package's patch inserts the `dsh-plugin-shared` row and declares shared in `dependencies`, so that row loads the copy this bundle imports. When several bundles insert a row for the same package, the bundle listed first in `dsh.profile.bundles` decides which copy it loads; a profile `cordis.patch.yml` row with the same package name loads the profile's copy. Keep whichever copy that row ends up with at least as new as this package declares. From this release on, the client stylesheets (`meta.stylesheets`), `ProgressBar` and the save-path `useInvalidFields.clear({ guard })` require shared `0.3.3` or later; the `^0.3.1` / `^0.3.2` ranges only keep older plugins compatible, so treat `0.3.3` as the effective floor for releases and single-repository CI.
+Bundle order matters too: this package's patch inserts the `dsh-plugin-shared` row and declares shared in `dependencies`, so that row loads the copy this bundle imports. When several bundles insert a row for the same package, the bundle listed first in `dsh.profile.bundles` decides which copy it loads; a profile `cordis.patch.yml` row with the same package name loads the profile's copy. Keep whichever copy that row ends up with at least as new as this package declares. From this release on, the client stylesheets (`meta.stylesheets`), `ProgressBar` and the save-path `useInvalidFields.clear({ guard })` require shared `0.3.4` or later (the gate engine entry `./tool/gates` used by `scripts/gates.mjs` is not in `0.3.3`); the `^0.3.1` / `^0.3.2` ranges only keep older plugins compatible, so treat `0.3.4` as the effective floor for releases and single-repository CI.
 
 ## <img src="https://api.iconify.design/lucide/circle-check.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Verify it is live
 
@@ -109,18 +84,6 @@ Worth knowing before you look for them:
 - **Its stylesheet is managed by the host renderer.** The build registers it through `ModuleLoader` metadata, so the client entry does not append a `<style>` element to `document.head`.
 - **It reads no environment variable** and makes no outbound request of its own.
 - What it *does* consume: the host `settings` service (hard-injected, so the entry does not activate without it), `llm.stream`, `agentDefaultModel`, and the session/agent/filesystem services. When the settings form itself is not ready, the card renders disabled with a status hint while the dropdown falls back to the built-in curated set.
-
-## <img src="https://api.iconify.design/lucide/plug.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Enabling it in dsh
-
-- Installing contributes the bundle patch layer (`dsh.bundle.patch` → `./cordis.patch.yml`), which inserts two rows: `- id: dsh-plugin-shared` (the shared client supply row - keep it enabled, see Install) and `- id: dir-prep-organize` with `name` set to the package name.
-- The **client half** registers two slots plus the settings card:
-  - `conversation.input.right` - the polish button (id `dir-prep-organize`, order 99) and the templates dropdown (id `dir-prep-organize-templates`, order 100).
-  - `plugins.bundle.config` - the settings card, keyed by the **bundle package name** `@jayyuen66/dsh-dir-prep-organize`. The host dispatches `entryKey: pkg.name` (source of truth: `dsh.profile.bundles` in the profile's `package.json`), so a bare entry id never matches and the card would render nowhere.
-  - The settings namespace and `configForms.get()` stay the **bare entry id** `dir-prep-organize` - deliberately not the same identifier as that slot key.
-- The client half is `dsh.client.platform = web`; it is not an `immediately` row, so its bundle is not part of the boot prefetch tier and arrives with the Loader entry. `dsh.client.external` names `@jayyuen66/dsh-plugin-shared/client` so the host sorts the startup graph with that supply row in place.
-- The card's `Menu` / `RiskConfirmation` come from `@deepseek-ai/dsh-client-ui-primitives/client`; the Web composition loads `ui-slots`, `ui-primitives`, and `ui-dockkit` as `immediately` rows, and `PLATFORM_MODULES` answers those names for every dynamic bundle. A composition that drops those rows cannot render the card.
-- The card follows the official locale plugin's preference for its own labels and copy; the host half reads the preference per request, so switching language needs no restart.
-- The plugin page reads its title, description and detail document from `locale/<lang>.json` (`meta.title`, `meta.description`, `meta.detail`). `docs/DETAIL.md` and `docs/DETAIL.zh.md` ship in the tarball; without `meta.detail` the host falls back to the README.
 
 ## <img src="https://api.iconify.design/lucide/sparkles.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> The polish call
 
@@ -149,44 +112,9 @@ Worth knowing before you look for them:
 
 ## <img src="https://api.iconify.design/lucide/sliders-horizontal.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Settings
 
-Settings live on the **dir-prep-organize** card in the plugin detail page. The card is the configuration reference for its editable lists: placeholders, tooltips, section notes and the shared save bar explain the controls where help exists. This README does not duplicate that field-level guidance.
+Settings live on the **dir-prep-organize** card: placeholders, tooltips, section notes and the shared save bar explain each control, and the card is the field-level reference.
 
-The namespace and settings entry id are both `dir-prep-organize`; values persist in `settings.yaml` under the dsh data directory. Edits stage locally and take effect after **Save**. Saved template and allowed-root lists are read again on later actions, so they do not require a host restart.
-
-`importAllowRoots` is an explicit trust list, not a placeholder. It accepts absolute directories only; relative paths and `~` are dropped, trailing separators are normalized, and duplicates are removed. An empty list adds nothing. Because the card has no session context, its imports can use only the bundled `agents/` library and registered roots; an endpoint call with a session also allows that session's active working directory. `.` / `..` and hidden path segments remain refused.
-
-`organizeTimeoutMs` stays off-card. It defaults to `120000` ms, is read per request as the host's abort deadline, and gives the client fetch timeout a further 5000 ms. Values are truncated and clamped to `[1, 2147483647]`; non-finite values fall back to the default. Set it in `settings.yaml` or the plugin row's `config:` block. `maxSnippetBytes` (`262144`) and `readConcurrency` (`8`) are also off-card deployment values; they take effect on restart, and read concurrency is clamped to `[1, 64]`.
-
-**Conservative refusals and ways out.** A stale-write message means the input changed while the request was in flight; retry from the current draft, because there is no force-overwrite path. An import refusal means the target is outside the explicit trust boundary; register its absolute directory and save. Missing key-file text may be deliberate: sensitive names are never selected, while symlink escapes, unreadable files and size or budget skips are reflected in `skipped` / `truncated`. Do not treat the directory listing as complete content. If a role style is a poor fit, choose direct polish or another role.
-
-## <img src="https://api.iconify.design/lucide/network.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Public interface
-
-Official Typert Remote namespace **`dirPrepOrganize`**, registered through an injected child fiber. The descriptors are hand-written, parameters go through strict shape validation, results go through `src-json`.
-
-| Method | Input | Success payload |
-|---|---|---|
-| `defaults` | - | `ok` / `templates[…]` (the curated set) |
-| `context` | `{ sessionId }` | `ok` / `cwd` / `truncated` / `skipped` / `entries[{name,isDir,sizeBytes,snippet}]` |
-| `model` | `{ sessionId }` | `ok` / `provider` / `model` / `reasoningEffort` |
-| `organize` | `{ sessionId, prompt, entriesSummary, roleText? }` | `ok` / `content` |
-| `importTemplates` | `{ path, sessionId }` (`path` exactly empty = built-in library, top level plus one sub-directory level) | `ok` / `count` / `truncated` / `skipped` / `entries` |
-
-- Business failures stay `ok:false` with `error`. The import path-policy branches are the exception: an out-of-bounds path or a malformed `path` field also carries `status` 403 or 400.
-- `model` is the preflight read of the default selection; `organize` prefers the live agent's selection as described under "The polish call".
-- Result parsing on the client keeps defensive defaults: a non-object payload or a missing `ok:true` becomes a **visible error**, never an empty list.
-
-## <img src="https://api.iconify.design/lucide/lock.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Data and privacy
-
-| Aspect | Fact |
-|---|---|
-| Network | No outbound requests of its own: the data plane is the host gateway's RPC channel. No environment variable is read |
-| On disk | The only data written is `templates` and `importAllowRoots`, in the host settings file |
-| What one polish call sends | The full draft, the session's active working directory path, top-level directory entries **with the full text of key text files**, the real user/assistant turns (framework-injected messages and tool results are filtered out), and the optional role body |
-| Which files get a snippet | Only 20 code/document extensions (ts/tsx/js/jsx/mjs/cjs/py/rs/go/java/rb/json/toml/md/sql/graphql/proto/css/scss/less). `yaml` / `env` are **not** whitelisted |
-| Sensitive file names | Any file whose name matches `credentials` / `secret(s)` / `id_rsa` / `pem` / `p12` / `pfx` / `keystore` / `env` / `key(s)` / `token(s)` / `auth` / `passwd` / `password` / `account(s)` **at a separator boundary** never gets a snippet. The boundary is deliberate: a naive substring match would drop `monkey.js` and `AUTHORS.md`, while a miss would send credential text to a third-party model |
-| Caps and concurrency | A single file over `maxSnippetBytes`, or with unknown size, is skipped whole - never half-summarized. Collected snippets share a 2 MiB budget; once it is exhausted the rest are skipped whole and counted in `skipped.tooLarge`. Reads run with `readConcurrency` |
-| Counters | Too-large / unreadable / deeper-level / non-role cases are counted in `skipped`, shown in the UI, and reflected honestly by `truncated` |
-| Import endpoint | **Read-only**: no model call, no disk writes. Absolute paths are refused by default; only paths inside the session's active working directory, the package's `agents/` and `importAllowRoots` pass. `.` / `..` / hidden segments (such as `.ssh`) are always rejected, and an out-of-bounds path answers 403 echoing the resolved path |
+The namespace and settings entry id are both `dir-prep-organize`; values persist in `settings.yaml` and take effect after **Save**, with no host restart. `importAllowRoots` is an explicit trust list: absolute directories only, and an empty list adds nothing. Because the card has no session context, its imports can use only the bundled `agents/` library and registered roots; an endpoint call with a session also allows that session's active working directory. `organizeTimeoutMs` (default `120000` ms), `maxSnippetBytes` (`262144`) and `readConcurrency` (`8`) are off-card deployment values set in `settings.yaml` or the plugin row's `config:` block.
 
 ## <img src="https://api.iconify.design/lucide/triangle-alert.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Known boundaries
 
@@ -213,14 +141,15 @@ Registered honestly, one entry per class.
 
 ```sh
 pnpm install
-pnpm run check        # typecheck → lint → client build → host build → types → tests → format
+pnpm run check        # check:pre (gates, source only) → client build → host build → tests → check:post (coverage, assembly)
+pnpm run check:ci  # same chain without the trailing check:post — what CI runs; assembly evidence needs a real host (721M) and is recorded locally
 pnpm run gen:defaults # regenerate the curated set from agents/ (dev-time only)
 ```
 
 - **`test/gen-defaults.test.ts` is a drift lock.** It compares the generated file field by field against the role library, checks both mirror tables' key order, and requires **byte-level** identity with what the generator produces. Editing the parsing or extraction logic means editing `scripts/gen-defaults-lib.mjs` **and** re-running `pnpm run gen:defaults`; anything else shows up as a red test rather than a silently stale dropdown.
 - The generator exits non-zero when a curated slug is missing or fails to parse, so a role can never disappear silently.
 - The rest of the suite splits the classes of defect a stub cannot see: the host half, the client half, the Remote contract (`test/dir-prep-remote.test.ts`), the two build artifacts (`test/build-host.test.ts`, `test/build-client.test.ts`), and an integration layer.
-- Coverage thresholds are 100% across four metrics, so a new branch needs a case that reaches it.
+- The `coverage` gate holds all four metrics at 100%, so a new branch needs a case that reaches it.
 
 ## Feedback
 

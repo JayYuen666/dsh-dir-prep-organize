@@ -17,7 +17,7 @@
 
 上游许可原文照录如下。
 
-```
+```text
 MIT License
 
 Copyright (c) 2025 Michael Sitarzewski (original English version)

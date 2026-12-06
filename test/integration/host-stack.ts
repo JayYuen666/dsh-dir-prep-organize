@@ -1,7 +1,8 @@
 // test/integration/host-stack.ts —— 真实宿主服务的装配夹具（任务 #2/#6 共用）。
 //
-// 装的全是真件（发布在 npm 上的同一份 0.2.3-alpha.3，版本与本包 peer 面逐条对齐）：
-//   SessionStore      @deepseek-ai/dsh-session             真会话仓库（cwd 校验、header 冻结）
+// 装的全是真件（发布在 npm 上的同一份 0.2.3-alpha.4，版本与本包 peer 面逐条对齐）：
+//   SessionStore      @deepseek-ai/dsh-session-store       真会话仓库（cwd 校验、header 冻结）
+//   SessionData       @deepseek-ai/dsh-agent-loop-testkit  内存版会话数据（createLiveSession 的 provider）
 //   LlmRuntime        @deepseek-ai/dsh-llm                 真适配器注册表 + 真 stream 流水线
 //   AgentDefaultModel @deepseek-ai/dsh-agent-default-model 真默认模型读取方法（volatile 引用）
 //   DiskFileSystem    ./real-fs.ts                         真磁盘上的 FileSystem 子类
@@ -14,10 +15,12 @@
 // `profileContext`（packages/settings/settings/src/index.ts），属于 Loader 启动层，
 // 由 test/integration/settings-boot.test.ts 用真 profile + 真 Loader 专管，不在这里重测。
 //
-// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.3）：
-//  · `SessionStore`：服务名 'sessions'（packages/core/session/src/index.ts）、
-//    `get(id)` 缺席回 undefined、`create(id,{meta:{cwd}})` 只收**绝对** cwd
-//    header 冻结后 `cwd` 是只读位（types.ts）。
+// 契约证据（deepseek-harness @ dsh-v0.2.3-alpha.4）：
+//  · `SessionStore`：服务名 'sessions'（packages/core/session-store/src/index.ts）、
+//    `get(id)` 缺席回 undefined、`prepare(data,{mode:'create'})` 构造未发布的 Session；
+//    创建走 `ctx.sessionData.create(header)`（packages/core/session-data/src/data.ts）。
+//    alpha.4 起 `SessionStore.create` / `Session.create` 已移除，夹具经 testkit 的
+//    `createLiveSession` 走 create → flush → enter → announce 全流程。
 //  · `LlmRuntime`：服务名 'llm'（packages/llm/llm/src/index.ts）、
 //    `stream(options)` 返回 `AsyncIterable<StreamChunk>`，
 //    `registerAdapter(providers, adapter)` 重复路由抛 DUPLICATE_ADAPTER（错误码在 types）。
@@ -28,8 +31,9 @@
 import { Context } from "@deepseek-ai/cordis";
 import type { Fiber } from "@deepseek-ai/cordis";
 import type Schema from "@deepseek-ai/schemastery";
-import { SessionStore } from "@deepseek-ai/dsh-session";
+import { SessionStore } from "@deepseek-ai/dsh-session-store";
 import type { Session, SessionId } from "@deepseek-ai/dsh-session";
+import { createLiveSession, MemorySessionDataService } from "@deepseek-ai/dsh-agent-loop-testkit";
 import { LlmAdapter, LlmRuntime } from "@deepseek-ai/dsh-llm";
 import type { GenerateOptions, LlmResolvedModelInfo, StreamChunk } from "@deepseek-ai/dsh-llm";
 import AgentDefaultModel from "@deepseek-ai/dsh-agent-default-model";
@@ -105,7 +109,7 @@ export interface HostStack {
   readonly adapter: ScriptedAdapter;
   readonly settings: SettingsStub;
   /** 建一枚真会话（cwd 必须是绝对路径，否则 SessionStore 当场抛）。 */
-  session: (id: string, cwd: string) => Session;
+  session: (id: string, cwd: string) => Promise<Session>;
   dispose: () => Promise<void>;
 }
 
@@ -176,6 +180,7 @@ export async function bootHostStack(options: BootOptions = {}): Promise<HostStac
 
     const fs = new DiskFileSystem(ctx);
     await ctx.plugin(SessionStore);
+    await ctx.plugin(MemorySessionDataService);
     await ctx.plugin(LlmRuntime);
     const adapter = new ScriptedAdapter(options.script ?? [textReply("整理后的正文")]);
     ctx.llm.registerAdapter([PROVIDER], adapter);
@@ -193,15 +198,15 @@ export async function bootHostStack(options: BootOptions = {}): Promise<HostStac
       adapter,
       settings: stub,
       session: (id: string, cwd: string) =>
-        ctx.sessions.create(brandString<SessionId>(id), { meta: { cwd } }),
+        createLiveSession(ctx, { id: brandString<SessionId>(id), meta: { cwd } }),
       dispose: async () => {
         await ctx.fiber.dispose();
       },
     };
   } catch (error) {
     // 释放半装配的 Context：dispose 自己的失败不能盖住原始失败，故吞掉并保留原始 error。
-    await ctx.fiber.dispose().catch(() => {
-      /* 释放失败不能盖住原始装配错误：保留最初那条更有诊断价值 */
+    await ctx.fiber.dispose().catch((cleanupError: unknown) => {
+      console.warn("[host-stack] 释放失败的 Context 时出错：", cleanupError);
     });
     throw error;
   }

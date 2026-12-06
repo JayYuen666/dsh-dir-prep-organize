@@ -28,7 +28,9 @@ const SHARED_CLIENT = "@jayyuen66/dsh-plugin-shared/client";
 const HOST_PRIMITIVES = "@deepseek-ai/dsh-client-ui-primitives/client";
 const REACT_DOM = "react-dom";
 const REACT_DOM_CLIENT = "react-dom/client";
+// oxfmt-ignore
 const PKG_NAME = (
+  // type-escape: JSON.parse 回 any 且本仓禁 any，package.json 只有运行期形状；取 name 与产物里的模块表键比对，抄字面量测不到改名
   JSON.parse(readFileSync(path.join(pkgDir, "package.json"), "utf8")) as unknown as {
     name: string;
   }
@@ -56,6 +58,7 @@ let loading: Promise<unknown> | undefined;
  */
 async function loadRegistration(): Promise<Registration> {
   if (registered.length === 0) {
+    // type-escape: happy-dom 把 window 挂在 globalThis 上，TS 的 lib 里 globalThis 没有这个属性；不整体收窄就装不上 __ModuleLoader__ 桩，产物求值会因缺加载器直接失败
     const holder = globalThis as unknown as { window: Record<string, unknown> };
     holder.window["__ModuleLoader__"] = {
       load(taken: Registration): void {

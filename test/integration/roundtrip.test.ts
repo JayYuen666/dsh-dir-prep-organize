@@ -96,7 +96,7 @@ async function boot(replies: readonly string[], files: Record<string, string>): 
     await rm(made, { recursive: true, force: true });
     throw error;
   }
-  host.session("s1", made);
+  await host.session("s1", made);
   const rig: Rig = { host, project: made };
   rigs.push(rig);
   return rig;
@@ -118,6 +118,7 @@ afterEach(async () => {
     try {
       await rm(project, { recursive: true, force: true });
     } catch (error) {
+      // gates-allow: 先收集全部回收失败，循环结束后聚合成一条抛出
       failures.push(error);
     }
   }

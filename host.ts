@@ -1912,10 +1912,28 @@ function defaultModelOf(deps: RouteDeps): ModelSelection | undefined {
         ...(sel.reasoningEffort === undefined ? {} : { reasoningEffort: sel.reasoningEffort }),
       };
     } catch {
-      /* 读取模型选择失败 → 按未选模型处理（organize 会据此报错） */
+      // gates-allow: 读取模型选择失败 → 按未选模型处理（organize 会据此报错）
+      result = undefined;
     }
   }
   return result;
+}
+
+/** 读取本地化设置值；缺服务或 describe 抛错时交回空对象，由调用方回落中文默认。 */
+function localeSettingsOf(rawSettings: unknown): { readonly value?: unknown } {
+  try {
+    return {
+      value: isSettingsService(rawSettings)
+        ? rawSettings.describe().find((row) => row.ns === LOCALE_SETTINGS_NAMESPACE)?.value
+        : undefined,
+    };
+  } catch (error: unknown) {
+    console.error(
+      `[dir-prep-organize] settings.describe() 失败，本轮文案回落中文默认：${errorText(error)}`,
+      error,
+    );
+    return {};
+  }
 }
 
 /** 润色的模型来源：会话活线优先，没有才用默认模型。 */
@@ -2342,19 +2360,7 @@ export function apply(ctx: Context, config: Config): void {
   // 而它落在每个请求的取表路径上：不兜住就是把一句没来由的 500 甩回界面，与文件头
   // "插件不炸"的承诺相反 → 大声 error 后回落中文默认（同类插件对同一个调用用同一种做法）。
   const localeMessages = (): HostMessages => {
-    const rawSettings = getService("settings");
-    // 单 return 满足 consistent-return；describe 抛错/缺服务时 described 保持 undefined。
-    let described: unknown;
-    try {
-      described = isSettingsService(rawSettings)
-        ? rawSettings.describe().find((row) => row.ns === LOCALE_SETTINGS_NAMESPACE)?.value
-        : undefined;
-    } catch (error: unknown) {
-      console.error(
-        `[dir-prep-organize] settings.describe() 失败，本轮文案回落中文默认：${errorText(error)}`,
-        error,
-      );
-    }
+    const { value: described } = localeSettingsOf(getService("settings"));
     return messagesFor(HOST_MESSAGES, resolveLocalePreference(described));
   };
   // 页面策略：本包自带设置卡，别让宿主再生成一份自动表单页。ctx.inject(['settings'])

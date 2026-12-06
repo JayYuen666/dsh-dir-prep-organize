@@ -1,42 +1,54 @@
 import path from "node:path";
+import { createRequire } from "node:module";
 import { defineConfig } from "vitest/config";
 import { fileURLToPath } from "node:url";
 import { definePackageConfig } from "@jayyuen66/dsh-plugin-shared/config/vitest.base";
 
-// 公共配置（含覆盖率阈值与排除表）在 shared/config/vitest.base.ts 唯一来源；这里只留本包差异。
+/** POSIX 权限语义（chmod 000 让目录列不出来）只在非 win32、非 root 时成立。 */
+const POSIX_PERMISSION_SUITE = process.platform !== "win32" && process.getuid?.() !== 0;
+
+/** POSIX 路径字形（反斜杠是文件名字符）与身份无关：只看平台，root 也照跑。 */
+const POSIX_PLATFORM_SUITE = process.platform !== "win32";
+
+/** 平台专属收集面：两个条件各自给一条 glob，必须合成一个数组。 */
+const PLATFORM_EXCLUDES = [
+  ...(POSIX_PERMISSION_SUITE ? [] : ["test/platform/posix/**"]),
+  ...(POSIX_PLATFORM_SUITE ? [] : ["test/platform/posix-platform/**"]),
+];
+
+// 公共配置（覆盖率 include/排除表/报告器）在 shared/config/vitest.base.ts 唯一来源；这里只留本包差异。
 // setupFiles 是基线 test 块里没有的键：工厂里 `...test` 是键级展开，这一条是新增而非覆盖。
 //
-// coverage.exclude 整表重申基线的排除名单并追加一条：src/*.generated.ts 是 gen:defaults
-// 的机器产物（字节锁在 test/gen-defaults.test.ts），不进 100% 分母——v8 对它们的计入与否
-// 随运行波动（同一份配置实测两种形态都出现过），计入时分母随角色库增删抖动。
-// 基线的排除表没有导出（消费的是 registry 上的 shared 包），所以这里只能整表重申；
-// 基线增删条目时这一份要跟着对。
-//
-// coverageInclude 刻意不收 build-*.mjs 与 scripts/gen-defaults-lib.mjs：它们有测试 import，
-// 但 100% 四项阈值守不住——实测纳入后全包降至 88%，其中 gen-defaults-lib.mjs 86%（未覆盖面
-// 集中在 CLI 入口与 oxfmt 子进程封装，统一处理需要给依赖注入开缝）。在阈值放宽或注入缝隙
-// 落地之前，收进来等于硬凑红灯。
+// coverage.exclude 直接展开 shared 的公共表：`src/*.generated.ts` 已由 `*.generated.*`
+// 规则统一排除，不再在本仓手抄整张表（抄一份就会在基线增删条目时静默漂移）。
+// coverageInclude 刻意不列 build-*.mjs 与 scripts/gen-defaults-lib.mjs：`.mjs` 不在 shared 的
+// 全源码 TS 目标集里，列进来只会给 coverage 门增加非 TS 面；它们的行为由各自的测试守。
+const sharedConfig: unknown = createRequire(import.meta.url)(
+  "@jayyuen66/dsh-plugin-shared/config/vitest.base",
+);
+const rawExcludes: unknown =
+  typeof sharedConfig === "object" && sharedConfig !== null
+    ? Reflect.get(sharedConfig, "COVERAGE_EXCLUDES")
+    : undefined;
+const COVERAGE_EXCLUDES: readonly string[] | undefined =
+  Array.isArray(rawExcludes) &&
+  rawExcludes.every((item): item is string => typeof item === "string")
+    ? rawExcludes
+    : undefined;
+
 const base = definePackageConfig({
   coverageInclude: ["host.ts", "src/**/*.ts"],
-  coverage: {
-    exclude: [
-      "test/**",
-      "node_modules/**",
-      "**/test/**",
-      "**/node_modules/**",
-      "build-client*",
-      "client.js",
-      "agents/**",
-      "scripts/**",
-      "**/*.d.ts",
-      "**/*.d.mts",
-      "src/**/*.generated.ts",
-    ],
-  },
+  // 公共排除表从 shared 取；`src/**/*.generated.ts` 已由 shared 的
+  // `*.generated.*` 规则排除。旧版 shared 没有该导出时整块省略，交回旧版基线。
+  ...(COVERAGE_EXCLUDES === undefined ? {} : { coverage: { exclude: [...COVERAGE_EXCLUDES] } }),
   test: {
     // 用配置文件自身定位：vitest 默认按 cwd 解析相对 setupFiles，从上级目录以
     // `--config` 指定本文件时相对路径会指到不存在的位置，日志账本会静默不安装。
     setupFiles: [fileURLToPath(new URL("test/setup-logs.ts", import.meta.url))],
+    // 平台条件只在配置层表达：win32 的 chmod 只翻只读位、root 无视权限位，
+    // 这两条目录枚举降级用例在那些环境不收集。两个条件各给一条 glob，这里合成
+    // 一个 exclude 数组——同一对象字面量里写两次 `exclude` 时后一个会把前一个覆盖掉。
+    ...(PLATFORM_EXCLUDES.length === 0 ? {} : { exclude: PLATFORM_EXCLUDES }),
   },
 });
 

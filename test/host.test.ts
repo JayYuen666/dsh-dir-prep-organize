@@ -376,6 +376,7 @@ function fakeLlm(chunks: readonly StreamChunk[]): {
 /** 畸形块夹具：官方 `StreamChunk` 是判别联合，缺必填位的坏形状在类型上已不可
  *  表示，而这几条测的正是"宿主真送来坏块时本包不得当成成功"（fail-closed），
  *  与类型合法性无关——故经 unknown 显式造坏形状，而不是把生产类型放宽回可选。 */
+// type-escape: 夹具要伪造畸形 StreamChunk 以触达 fail-closed 的否定分支，而判别联合在类型上根本表示不出这种坏形状；放宽生产类型换来的是真缺陷
 const badChunk = (chunk: Record<string, unknown>): StreamChunk => chunk as unknown as StreamChunk;
 
 /** 正常完成的一条润色流。 */
@@ -934,6 +935,7 @@ describe("0.1.7 隐式注册验收", () => {
   const NON_VOLATILE = ["maxSnippetBytes", "readConcurrency"];
 
   it("volatileForm(Config) 的字段集恰为三项可编辑字段（含 organizeTimeoutMs）", () => {
+    // type-escape: Config 是 schemastery 的运行期 schema 对象，静态类型不暴露字段投影面；不整体收窄就调不动 volatileFormOf，字段清单由本用例独立写死核对
     const schema = Config as unknown as SchemaNode;
     const form = volatileFormOf(schema);
     assert.ok(form !== null, "没有任何 volatile 字段 → 宿主 describe() 整条跳过本条目、设置卡全废");
@@ -956,6 +958,7 @@ describe("0.1.7 隐式注册验收", () => {
     interface VolatileRef {
       get: () => unknown;
     }
+    // type-escape: 这里要走 schemastery 的 standard-schema 面（~standard.validate），该面不在 Config 的静态类型里；不越声明就取不到 validate，而它正是缺失值被 cast 成空表的复现点
     const schema = Config as unknown as {
       "~standard": { validate: (value: unknown) => { issues?: unknown; value: unknown } };
     };
@@ -1528,7 +1531,7 @@ describe("collectAgentTemplates 分类计数", () => {
 
   it("列不动的子目录只自己计 unreadable，同层条目照常导入", async () => {
     // 集成测试用 chmod 000 造同一条路，但那是 POSIX 专属（Windows 整族 skip）；
-    // 覆盖率阈值在 CI matrix 的每一格都生效，所以降级那条要有与平台无关的判据。
+    // 覆盖率门要求四项 100%，且它会在任一平台上量同一套源码，所以降级那条要有与平台无关的判据。
     const fs = memFs(
       {
         "/roles/ok.md": roleDoc("好角色"),
@@ -1657,6 +1660,7 @@ describe("collectAgentTemplates 分类计数", () => {
     const fs = memFs({ "/roles/a.md": roleDoc("甲") });
     // 官方签名不含 undefined，所以这处必须显式越声明一次（类型体操在本仓只允许出现在
     // 用例里，且此处正是它唯一说得通的用途：造一个"后端违了自己的文档"的形状）。
+    // type-escape: 官方 stat 文档说缺席返回 undefined、签名却不含 undefined；要复现「后端违了自己的文档」只能显式造一个越声明返回值，否则运行时兜底分支永远触达不到
     const absent: FsInfo = undefined as unknown as FsInfo;
     fs.stat = async () => absent;
     const result = await collectAgentTemplates(fs, IMPORT_SINGLE_MD, undefined, {

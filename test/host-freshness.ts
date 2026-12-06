@@ -128,6 +128,7 @@ export async function hostFreshnessEvidence(
   const artifact = options.artifact ?? DEFAULT_ARTIFACT;
   const pkgName = packageNameOf(pkgDir);
   // 动态导入 .mjs 对 TS 为 any，先收窄到调用处再 await（避免 no-unsafe-*）。
+  // type-escape: 动态 import 的 .mjs 对 TS 是 any（本仓禁 any），build-host.mjs 不带类型声明；收窄成导出表后由 typeof build === "function" 当场校验，缺导出就点名报错
   const mod = (await import(
     pathToFileURL(path.resolve(pkgDir, "build-host.mjs")).href
   )) as unknown as Record<string, (() => Promise<BuiltArtifacts>) | undefined>;

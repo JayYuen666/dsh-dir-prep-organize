@@ -98,6 +98,7 @@ if (invokedDirectly(import.meta.filename)) {
   try {
     await main();
   } catch (error) {
+    // gates-allow: CLI 入口统一打印原始错误并落退出码，不在这里重抛
     console.error(error);
     process.exitCode = 1;
   }

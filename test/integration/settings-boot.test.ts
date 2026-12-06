@@ -233,8 +233,8 @@ async function bootRealSettings(options: BootOptions = {}): Promise<Booted> {
   } catch (error) {
     // 装配中途抛错时 profile 目录已经写到磁盘，而失败的那台不会进 booted（登记发生在 start
     // 成功返回之后）；不在这里清掉，就是每失败一次攒一个临时 profile。
-    await rm(made, { recursive: true, force: true }).catch(() => {
-      /* 清理失败不该掩盖装配错误：原错误更有诊断价值 */
+    await rm(made, { recursive: true, force: true }).catch((cleanupError: unknown) => {
+      console.warn("[settings-boot] 清理临时 profile 失败：", cleanupError);
     });
     throw error;
   }
@@ -388,6 +388,7 @@ describe("真 Loader + 真 dsh-settings 装载本包 Config", () => {
     // cloneJsonShaped：Date 不是 JSON 形，持久化前就拒
     await assert.rejects(
       () =>
+        // type-escape: 这条用例故意喂 Date（非 JSON 形）以触达持久化前的拒绝分支，而 string[] 在类型上装不下 Date；不越声明就造不出这个坏输入
         ctx.settings.update(ENTRY_ID, { importAllowRoots: [new Date()] as unknown as string[] }),
       /contains a Date/u,
     );

@@ -91,8 +91,7 @@ async function main() {
 try {
   await main();
 } catch (error) {
-  // 入口统一统一处理：fs/oxfmt 的异常转成稳定退出码与一句话原因，不裸抛堆栈。
-  // 用 process.exitCode 而不是 process.exit：后者会截断还没刷完的 stdout/stderr。
+  // gates-allow: 入口统一处理，异常转成稳定退出码与一句话原因，不裸抛堆栈；process.exitCode 避免截断输出
   console.error(`[gen-defaults] ${error instanceof Error ? error.message : String(error)}`);
   process.exitCode = 1;
 }
