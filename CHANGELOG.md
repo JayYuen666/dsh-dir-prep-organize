@@ -4,6 +4,18 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。最新版本在最上。这里的偏离是刻意的：版本标题
 不写发布日期，各版发布时间以 npm registry 为准（`npm view <包名> time` 取得到）。
 
+## 0.1.20
+
+### rc.3 宿主线与工具链同步
+
+本版跟随 dsh `0.3.0-rc.3` 宿主线，并同步共享 oxfmt 基线、fast-check 5 与 CI 安装探针。
+
+#### Changed
+
+- **宿主线前移到 `0.3.0-rc.3`。** `engines.dsh`、`@deepseek-ai/dsh-*` peer 与精确 devDependencies 统一到 `0.3.0-rc.3`，`@deepseek-ai/cordis` 4.2.1、`@deepseek-ai/cosmokit` 1.10.1、`@deepseek-ai/schemastery` 3.20.1；两份 README 的宿主窗口同步。
+- **工具链与共享配置。** `oxfmt.config.ts` 改用 `@jayyuen66/dsh-plugin-shared/config/oxfmt`，统一显式 LF 与 Markdown/JSONC 忽略表；`fast-check` 升到 `5.0.0`，属性测试改为具名导入、`property` 与异步 `await fc.assert`；锁文件与 `.gates/baseline.json` 随根 catalog 重算。
+- **CI tarball 探针改为 lockfile 哈希校验。** 仓根新增由根投影的 `probe-install.mjs`，workflow 先解析依赖说明符进 `package.json` 与锁，再由 `npm ci` 按 integrity 安装；探针脚本纳入 `tsconfig.build-scripts.json` 类型检查面。
+
 ## 0.1.19
 
 ### alpha.4 宿主适配

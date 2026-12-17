@@ -77,6 +77,7 @@
     ".gitignore": "7816caf5f6097a46",
     ".npmrc": "1cdcae77a61c7476",
     ".prettierignore": "f8b02e9179158567",
+    "LICENSE": "325dc4fef6878b8b",
     "agents/academic/academic-anthropologist.md": "3cc836522e497fb2",
     "agents/academic/academic-geographer.md": "3f81034ed5afc3a9",
     "agents/academic/academic-historian.md": "caa32fe21f776e93",
@@ -338,9 +339,10 @@
     "agents/specialized/technical-translator-agent.md": "4611b405515c1631",
     "agents/specialized/travel-planner.md": "5b8201229c1203bc",
     "agents/specialized/zk-steward.md": "017f4fdaa85d8291",
+    "agents/strategy/EXECUTIVE-BRIEF.md": "e718c927d2f2f103",
+    "agents/strategy/QUICKSTART.md": "bca8bf230ad9e7c1",
     "agents/strategy/coordination/agent-activation-prompts.md": "ffd08c3b056195ec",
     "agents/strategy/coordination/handoff-templates.md": "f6dacce7c04d288f",
-    "agents/strategy/EXECUTIVE-BRIEF.md": "e718c927d2f2f103",
     "agents/strategy/nexus-strategy.md": "ff15d5c591bbe9c1",
     "agents/strategy/playbooks/phase-0-discovery.md": "e7093f971c3911de",
     "agents/strategy/playbooks/phase-1-strategy.md": "923d342d2f2a7262",
@@ -349,7 +351,6 @@
     "agents/strategy/playbooks/phase-4-hardening.md": "91a0ad6c63ebee72",
     "agents/strategy/playbooks/phase-5-launch.md": "1ec78bbd7ef2d520",
     "agents/strategy/playbooks/phase-6-operate.md": "e2a7a7a8c2a6c810",
-    "agents/strategy/QUICKSTART.md": "bca8bf230ad9e7c1",
     "agents/strategy/runbooks/scenario-enterprise-feature.md": "5341e5cdeef92e47",
     "agents/strategy/runbooks/scenario-incident-response.md": "d102b8c79d169bb4",
     "agents/strategy/runbooks/scenario-marketing-campaign.md": "54de01508d1c3138",
@@ -375,7 +376,6 @@
     "agents/testing/testing-test-results-analyzer.md": "deb519a242278206",
     "agents/testing/testing-tool-evaluator.md": "fcd83bf3447287cf",
     "agents/testing/testing-workflow-optimizer.md": "c78a3364ac8b726c",
-    "LICENSE": "325dc4fef6878b8b",
-    "pnpm-lock.yaml": "6982dd51430fc04e"
+    "pnpm-lock.yaml": "e98c654dc29a5d51"
   }
 }

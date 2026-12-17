@@ -12,7 +12,7 @@
   <a href="https://github.com/JayYuen666/dsh-dir-prep-organize/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/JayYuen666/dsh-dir-prep-organize/ci.yml?branch=main&style=flat-square&label=ci" alt="ci" /></a>
   <img src="https://img.shields.io/badge/license-MIT-4c1?style=flat-square" alt="MIT" />
   <img src="https://img.shields.io/badge/node-%3E%3D24.22.3-4c1?style=flat-square&logo=nodedotjs&logoColor=white" alt="node" />
-  <img src="https://img.shields.io/badge/dsh-%5E0.2.3--alpha.4-658EFF?style=flat-square" alt="dsh" />
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.3-658EFF?style=flat-square" alt="dsh" />
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by_dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh" /></a>
 </p>
 
@@ -54,7 +54,7 @@ dsh plugin --profile web add @jayyuen66/dsh-dir-prep-organize
 
 - 组合包补丁会插入 `- id: dsh-plugin-shared`（`@jayyuen66/dsh-plugin-shared`）。**这个组件必须保持开启**：停用后设置卡会失去 shared 组件供应，下一次页面加载会报 `missed the module table`。
 - **要求 Node.js `>=24.22.3`。** `engines.node` 是本包统一的发布下限；宿主能否启动仍由宿主自己的 `engines.node` 决定。
-- **要求宿主 `dsh` 在 `0.2.3-alpha.4` 这条宿主线上或更晚。** 宿主只读 `engines.dsh`（`^0.2.3-alpha.4`）并**单独裁决**，预发布参与比较；被拒的宿主需要显式担责的授权 `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`。支持窗口是滚动的：本包在发布时把窗口内的每个已发布宿主版本逐版取证，窗口滚动后重新取证，不把这一句里的版本号当长期承诺。
+- **要求宿主 `dsh` 在 `0.3.0-rc.3` 这条宿主线上或更晚。** 宿主只读 `engines.dsh`（`^0.3.0-rc.3`）并**单独裁决**，预发布参与比较；被拒的宿主需要显式担责的授权 `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`。支持窗口是滚动的：本包在发布时把窗口内的每个已发布宿主版本逐版取证，窗口滚动后重新取证，不把这一句里的版本号当长期承诺。
 - **随包发的东西**：`host.js`、`client.js`、`templates.data.mjs`、`cordis.patch.yml`、`agents/`、`locale/` 与 `docs/`；内置模板单独成产物，首次打开下拉时才加载。
 - **`agents/` 不是本仓写的**：移植自 [`agency-agents-zh`](https://github.com/jnMetaCode/agency-agents-zh)（MIT），版权与许可声明随包发在 `THIRD_PARTY_NOTICES.md`；不要手改 `agents/` 下的文件。
 
@@ -62,7 +62,7 @@ dsh plugin --profile web add @jayyuen66/dsh-dir-prep-organize
 
 如果你的 profile 用 pnpm `overrides` 把 `@jayyuen66/dsh-plugin-shared` 钉在某个版本，那个值必须不低于本包声明的那一版。钉得更低会装到一份缺少运行期所导入名字的产物，宿主起来时报 `N entries did not activate` 与 `does not provide an export named ...`——包装得上、永远不生效，而各仓单仓 CI 看不见这一类。
 
-bundle 顺序也会决定这件事：本包的 patch 插入 `dsh-plugin-shared` 行，并在 `dependencies` 声明 shared，所以这行加载本 bundle 自己 import 的那份。多个 bundle 插入同一个包名的行时，`dsh.profile.bundles` 里排在最前的那个决定它加载哪份；profile 自己的 `cordis.patch.yml` 里写同一包名的行则加载 profile 的那份。请让这行最终拿到的那份不低于本包声明的版本。本版起的客户端样式表（`meta.stylesheets`）、`ProgressBar` 与保存回路的 `useInvalidFields.clear({ guard })` 需要 shared `0.3.4` 或更晚（九仓的 `scripts/gates.mjs` 从 0.3.4 才导出的 `./tool/gates` 取门禁引擎）；`^0.3.1` / `^0.3.2` 的范围只为兼容旧插件，发布与单仓 CI 请以 `0.3.4` 作为实际下限。
+bundle 顺序也会决定这件事：本包的 patch 插入 `dsh-plugin-shared` 行，并在 `dependencies` 声明 shared，所以这行加载本 bundle 自己 import 的那份。多个 bundle 插入同一个包名的行时，`dsh.profile.bundles` 里排在最前的那个决定它加载哪份；profile 自己的 `cordis.patch.yml` 里写同一包名的行则加载 profile 的那份。请让这行最终拿到的那份不低于本包声明的版本。本版起的客户端样式表（`meta.stylesheets`）、`ProgressBar` 与保存回路的 `useInvalidFields.clear({ guard })` 需要 shared `0.3.4` 或更晚（九仓的 `scripts/gates.mjs` 从 0.3.4 才导出的 `./tool/gates` 取门禁引擎）；`^0.3.1` / `^0.3.2` 的范围只为兼容旧插件；本包经伞根 catalog 声明 `^0.3.6`，发布与单仓 CI 请以 `0.3.6` 作为实际下限。
 
 ## <img src="https://api.iconify.design/lucide/circle-check.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> 确认它真的在工作
 

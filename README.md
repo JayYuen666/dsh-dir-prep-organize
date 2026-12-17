@@ -12,7 +12,7 @@
   <a href="https://github.com/JayYuen666/dsh-dir-prep-organize/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/JayYuen666/dsh-dir-prep-organize/ci.yml?branch=main&style=flat-square&label=ci" alt="ci" /></a>
   <img src="https://img.shields.io/badge/license-MIT-4c1?style=flat-square" alt="MIT" />
   <img src="https://img.shields.io/badge/node-%3E%3D24.22.3-4c1?style=flat-square&logo=nodedotjs&logoColor=white" alt="node" />
-  <img src="https://img.shields.io/badge/dsh-%5E0.2.3--alpha.4-658EFF?style=flat-square" alt="dsh" />
+  <img src="https://img.shields.io/badge/dsh-%5E0.3.0--rc.3-658EFF?style=flat-square" alt="dsh" />
   <a href="https://github.com/deepseek-ai/deepseek-harness"><img src="https://img.shields.io/badge/powered_by_dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white" alt="powered by dsh" /></a>
 </p>
 
@@ -54,7 +54,7 @@ Remove with `dsh plugin --profile web remove @jayyuen66/dsh-dir-prep-organize`. 
 
 - The bundle patch inserts `- id: dsh-plugin-shared` (`@jayyuen66/dsh-plugin-shared`). **Keep that component enabled**: disabling it removes the settings card's shared component supply, and the next page load fails with `missed the module table`.
 - **Requires Node.js `>=24.22.3`.** `engines.node` is this package's uniform floor; the host's own range still governs whether the host starts.
-- **Requires host `dsh` on the `0.2.3-alpha.4` host line or later.** The host reads `engines.dsh` (`^0.2.3-alpha.4`) and **decides alone**, prereleases included; a refused host needs the explicit risk grant `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`. The support window rolls: this package is verified against every released host version inside the window at publish time and re-verified once the window moves, so the version number in this bullet is not a standing promise.
+- **Requires host `dsh` on the `0.3.0-rc.3` host line or later.** The host reads `engines.dsh` (`^0.3.0-rc.3`) and **decides alone**, prereleases included; a refused host needs the explicit risk grant `dsh plugin --profile <p> allow-version <pkg>@<ver> --dsh-version <exact> --accept-risk`. The support window rolls: this package is verified against every released host version inside the window at publish time and re-verified once the window moves, so the version number in this bullet is not a standing promise.
 - **What ships**: `host.js`, `client.js`, `templates.data.mjs`, `cordis.patch.yml`, `agents/`, `locale/` and `docs/`; the built-in template table is a separate artifact loaded on first use.
 - **`agents/` is not authored here**: it comes from [`agency-agents-zh`](https://github.com/jnMetaCode/agency-agents-zh) (MIT); the notice ships in `THIRD_PARTY_NOTICES.md`. Do not hand-edit files under `agents/`.
 
@@ -62,7 +62,7 @@ Remove with `dsh plugin --profile web remove @jayyuen66/dsh-dir-prep-organize`. 
 
 If your profile pins `@jayyuen66/dsh-plugin-shared` with a pnpm `overrides` entry, that pin must be at least the version this package declares. A lower pin installs a copy without the names imported at runtime, and the host then reports `N entries did not activate` together with `does not provide an export named ...` at boot - the package installs fine and never loads, and no per-repository CI run can see it.
 
-Bundle order matters too: this package's patch inserts the `dsh-plugin-shared` row and declares shared in `dependencies`, so that row loads the copy this bundle imports. When several bundles insert a row for the same package, the bundle listed first in `dsh.profile.bundles` decides which copy it loads; a profile `cordis.patch.yml` row with the same package name loads the profile's copy. Keep whichever copy that row ends up with at least as new as this package declares. From this release on, the client stylesheets (`meta.stylesheets`), `ProgressBar` and the save-path `useInvalidFields.clear({ guard })` require shared `0.3.4` or later (the gate engine entry `./tool/gates` used by `scripts/gates.mjs` is not in `0.3.3`); the `^0.3.1` / `^0.3.2` ranges only keep older plugins compatible, so treat `0.3.4` as the effective floor for releases and single-repository CI.
+Bundle order matters too: this package's patch inserts the `dsh-plugin-shared` row and declares shared in `dependencies`, so that row loads the copy this bundle imports. When several bundles insert a row for the same package, the bundle listed first in `dsh.profile.bundles` decides which copy it loads; a profile `cordis.patch.yml` row with the same package name loads the profile's copy. Keep whichever copy that row ends up with at least as new as this package declares. From this release on, the client stylesheets (`meta.stylesheets`), `ProgressBar` and the save-path `useInvalidFields.clear({ guard })` require shared `0.3.4` or later (the gate engine entry `./tool/gates` used by `scripts/gates.mjs` is not in `0.3.3`); the `^0.3.1` / `^0.3.2` ranges only keep older plugins compatible; this package declares `^0.3.6` through the umbrella catalog, so treat `0.3.6` as the effective floor for releases and single-repository CI.
 
 ## <img src="https://api.iconify.design/lucide/circle-check.svg?color=%23658EFF&height=22" height="22" width="22" align="absmiddle" alt="" /> Verify it is live
 
