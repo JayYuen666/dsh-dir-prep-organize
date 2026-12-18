@@ -564,6 +564,7 @@ const REFERENCE_EXEMPTION: Readonly<Record<string, string>> = {
   "@deepseek-ai/dsh-system-prompt": TESTKIT_PEER,
   "@deepseek-ai/dsh-tools": TESTKIT_PEER,
   "@deepseek-ai/dsh-working-directory": TESTKIT_PEER,
+  "@deepseek-ai/dsh-working-directory-context": TESTKIT_PEER,
   "@deepseek-ai/dsh-ptc-runtime": TESTKIT_DEP_PEER,
   "@deepseek-ai/dsh-sandbox-policy": TESTKIT_DEP_PEER,
   "@deepseek-ai/dsh-user-approval": TESTKIT_DEP_PEER,

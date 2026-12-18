@@ -8,6 +8,7 @@
   "include": [
     "build-client.mjs",
     "build-host.mjs",
+    "probe-install.mjs",
     "scripts/gen-defaults.mjs",
     "scripts/gen-defaults-lib.mjs"
   ]
